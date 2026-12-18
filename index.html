@@ -78,7 +78,73 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:860px){.grid{grid-template-columns:1fr}.sum,.map{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){main{padding:20px 14px 40px}.bar .in{padding:12px 14px}.fields,.sum,.map{grid-template-columns:1fr}.tag{display:none}.count{margin-left:0;width:100%}.tools select{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+/* LeadCheck Premium Design */
+body {
+  background: #f3f6fb;
+  color: #17243a;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3 {
+  color: #14243d;
+  letter-spacing: -0.5px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(20, 36, 61, 0.045);
+}
+
+button, .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+button:hover, .btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+input, select {
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fff;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #b8d8ff;
+  border-color: #3984e8;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+th {
+  background: #edf3fa;
+  color: #33445e;
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+#duplicates {
+  border: 1px solid #dce8f5;
+  background: #fff;
+}
+
+#duplicates h3 {
+  font-size: 20px;
+}</style>
 </head>
 <body>
 <header class="bar"><div class="in">
