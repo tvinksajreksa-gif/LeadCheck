@@ -16,6 +16,7 @@
       --accent2: #a78bfa;
       --ok: #34d399;
       --warn: #fbbf24;
+      --free: #60a5fa;
       --bad: #fb7185;
     }
 
@@ -30,7 +31,7 @@
       padding: 20px 16px 56px;
     }
 
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 
     .topbar {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
@@ -54,10 +55,10 @@
     }
     .hero h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 10px; }
     .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 15px; max-width: 660px; line-height: 1.5; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 720px; line-height: 1.5; }
 
     .price-tag {
-      display: inline-flex; align-items: baseline; gap: 6px; margin-top: 14px;
+      display: inline-flex; align-items: baseline; gap: 8px; margin-top: 14px;
       padding: 8px 14px; border-radius: 14px;
       background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.32);
       font-weight: 800; font-size: 15px;
@@ -70,20 +71,33 @@
       padding: 11px 16px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer;
       text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
     }
-    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101d; border: none; }
+    button.primary, .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101d; border: none; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.copy-btn { padding: 6px 10px; font-size: 11px; border-radius: 10px; flex-shrink: 0; }
 
     .drop {
       margin-top: 14px; border: 2px dashed rgba(56,189,248,0.4); border-radius: 18px;
-      padding: 26px; text-align: center; background: rgba(56,189,248,0.04); font-size: 14px; color: var(--muted);
+      padding: 24px; text-align: center; background: rgba(56,189,248,0.04); font-size: 14px; color: var(--muted);
     }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-top: 4px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
     .stat { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .stat .n { font-size: 24px; font-weight: 800; }
     .stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .table-wrap { margin-top: 14px; overflow: auto; border-radius: 16px; border: 1px solid var(--border); max-height: 360px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-top: 14px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn { padding: 8px 12px; border-radius: 12px; font-size: 12px; }
+    .filter-btn.active { border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.16); color: var(--ink); }
+    .search-input {
+      min-width: 220px; padding: 9px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: var(--ink); font-size: 13px;
+    }
+
+    .table-wrap { margin-top: 12px; overflow: auto; border-radius: 16px; border: 1px solid var(--border); max-height: 400px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; white-space: nowrap; }
     th { position: sticky; top: 0; background: #0b1120; color: var(--muted); font-size: 12px; }
@@ -91,6 +105,7 @@
     .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .ok { background: rgba(52,211,153,0.16); color: var(--ok); }
     .warn { background: rgba(251,191,36,0.16); color: var(--warn); }
+    .free { background: rgba(96,165,250,0.16); color: var(--free); }
     .bad { background: rgba(251,113,133,0.16); color: var(--bad); }
 
     .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -107,8 +122,8 @@
       align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 500px; max-height: 92dvh; overflow-y: auto; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    .modal { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -131,12 +146,15 @@
 
     <section class="card hero">
       <h1>Перевіряйте B2B-бази <span class="grad">до запуску кампанії</span></h1>
-      <p>Локальна валідація email, доменів та дублікатів у CSV. Без завантаження файлів на сервер — усі дані лишаються у вашому браузері.</p>
-      <div class="price-tag">199 грн <span>• PRO: безліміт рядків + експорт CSV</span></div>
+      <p>Локальна валідація email, доменів, телефонів та дублікатів у CSV. Без завантаження файлів на сервер — усі дані лишаються у вашому браузері.</p>
+      <div class="price-tag">199 грн <span>• PRO: повна база, фільтри, експорт чистих / дублів / помилок</span></div>
       <div class="actions">
         <button class="primary" id="demoCsvBtn">⚡ Перевірити демо-базу</button>
         <label class="btn">📄 Завантажити CSV <input type="file" id="csvInput" accept=".csv,text/csv" hidden /></label>
-        <button id="exportCleanBtn" disabled>🔒 Експорт чистих (PRO)</button>
+        <button id="exportCleanBtn" disabled>🔒 Чисті CSV</button>
+        <button id="exportDupBtn" disabled>🔒 Дублі CSV</button>
+        <button id="exportBadBtn" disabled>🔒 Помилки CSV</button>
+        <button id="exportAllBtn" disabled>🔒 Повний звіт CSV</button>
       </div>
       <div class="drop" id="dropZone">Перетягніть CSV-файл сюди або використайте кнопку вище</div>
     </section>
@@ -144,13 +162,37 @@
     <section class="card" id="resultCard" hidden>
       <div class="stats">
         <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Усього рядків</div></div>
-        <div class="stat"><div class="n" style="color:var(--ok)" id="stOk">0</div><div class="l">Валідні</div></div>
+        <div class="stat"><div class="n" style="color:var(--ok)" id="stOk">0</div><div class="l">Чисті (B2B)</div></div>
+        <div class="stat"><div class="n" style="color:var(--free)" id="stFreeMail">0</div><div class="l">Безкоштовні пошти</div></div>
         <div class="stat"><div class="n" style="color:var(--warn)" id="stDup">0</div><div class="l">Дублікати</div></div>
         <div class="stat"><div class="n" style="color:var(--bad)" id="stBad">0</div><div class="l">Помилки / сміття</div></div>
+        <div class="stat"><div class="n" id="stTrashPct">0%</div><div class="l">Частка сміття</div></div>
       </div>
+
+      <div class="toolbar">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Усі</button>
+          <button class="filter-btn" data-filter="ok">Чисті</button>
+          <button class="filter-btn" data-filter="free">Безкоштовні</button>
+          <button class="filter-btn" data-filter="warn">Дублікати</button>
+          <button class="filter-btn" data-filter="bad">Помилки</button>
+        </div>
+        <input class="search-input" id="searchInput" type="search" placeholder="Пошук по компанії, email, телефону..." />
+      </div>
+
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Компанія / Рядок</th><th>Email / Контакт</th><th>Статус</th><th>Причина</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Компанія</th>
+              <th>Email</th>
+              <th>Телефон</th>
+              <th>Домен</th>
+              <th>Статус</th>
+              <th>Причина</th>
+              <th>Дія</th>
+            </tr>
+          </thead>
           <tbody id="rowsBody"></tbody>
         </table>
       </div>
@@ -159,18 +201,21 @@
 
     <section class="card">
       <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO-доступу — 199 грн (Monobank)</h2>
-      <p class="hint" style="margin-top:0;">Перекажіть 199 грн на картку або IBAN та натисніть «Я оплатив — відкрити PRO», щоб розблокувати повну базу й експорт.</p>
+      <p class="hint" style="margin-top:0;">Перекажіть 199 грн за реквізитами нижче та надішліть скріншот чека в Telegram <strong>@mihalich_22</strong> — доступ і вивантаження видаються після перевірки оплати.</p>
       <div class="pay-grid" id="payGridMain"></div>
+      <div class="actions">
+        <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
+      </div>
     </section>
   </div>
 
   <div class="modal-backdrop" id="payModal">
     <div class="card modal">
       <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO — 199 грн</h2>
-      <p class="hint" style="margin-top:0;">Скопіюйте потрібні реквізити Monobank. Після переказу натисніть «Я оплатив — відкрити PRO».</p>
+      <p class="hint" style="margin-top:0;">Скопіюйте реквізити Monobank, оплатіть 199 грн і надішліть чек у Telegram <strong>@mihalich_22</strong>. Самостійного відкриття PRO на сторінці немає.</p>
       <div class="pay-grid" id="payGridModal" style="grid-template-columns:1fr;"></div>
       <div class="actions">
-        <button class="primary" id="confirmPaidBtn">Я оплатив — відкрити PRO</button>
+        <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
         <button id="closePayBtn">Закрити</button>
       </div>
     </div>
@@ -181,7 +226,12 @@
     (() => {
       const FREE_ROW_LIMIT = 50;
       const PRO_PRICE_UAH = 199;
-      const STORAGE_PRO = 'leadcheck_pro_paid_v1';
+      const TELEGRAM_HANDLE = 'mihalich_22';
+
+      // По замовчуванню PRO закритий (щоб не було саморозблокування на статичному сайті).
+      // Якщо ти сам перевірив оплату і хочеш тимчасово перевірити експорт у своєму браузері,
+      // можна увімкнути через ?pro_unlock=1 або вимкнути ?pro_unlock=0.
+      const PRO_UNLOCK_KEY = 'leadcheck_admin_pro_preview_v1';
 
       const PAYMENT_DETAILS = [
         { label: 'Сума до сплати', value: `${PRO_PRICE_UAH} грн` },
@@ -192,26 +242,36 @@
         { label: 'Призначення платежу', value: 'Поповнення рахунку' }
       ];
 
+      const FREE_MAIL_DOMAINS = new Set([
+        'gmail.com', 'googlemail.com', 'ukr.net', 'meta.ua', 'i.ua', 'online.ua',
+        'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com',
+        'proton.me', 'protonmail.com', 'gmx.com', 'mail.ru', 'yandex.ru'
+      ]);
+
+      const DISPOSABLE_DOMAINS = new Set([
+        'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com',
+        'yopmail.com', 'trashmail.com', 'sharklasers.com', 'getnada.com'
+      ]);
+
+      const TYPO_TLD_RE = /\.(con|cim|orgn|cpm|vom|xom|ney)$/i;
+
       const SAMPLE_CSV = [
         'company,email,phone',
         'Nova Tech,office@nova-tech.ua,+380671112233',
-        'Nova Tech Copy,office@nova-tech.ua,+380671112233',
-        'Old Shop,info@old-shop.com.ua,+380501234567',
-        'Bad Lead,sales@gmal.con,',
+        'Nova Tech Copy,office@nova-tech.ua,067-111-22-33',
+        'Freelance Lead,oleg.marketing@gmail.com,+380501234567',
+        'Old Shop,info@old-shop.com.ua,12345',
+        'Bad Typo,sales@gmal.con,+380931110000',
         'Temp Box,test@mailinator.com,+380931110000',
         'Kyiv Logistics,hello@kyiv-logistics.ua,+380639998877',
+        'UkrNet Contact,dir@ukr.net,+380664445566',
         'Broken Row,not-an-email,'
       ].join('\n');
-
-      const DISPOSABLE_DOMAINS = new Set([
-        'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com', 'yopmail.com'
-      ]);
 
       const el = {
         planBadge: document.getElementById('planBadge'),
         openPayBtn: document.getElementById('openPayBtn'),
         closePayBtn: document.getElementById('closePayBtn'),
-        confirmPaidBtn: document.getElementById('confirmPaidBtn'),
         payModal: document.getElementById('payModal'),
         payGridMain: document.getElementById('payGridMain'),
         payGridModal: document.getElementById('payGridModal'),
@@ -219,28 +279,57 @@
         csvInput: document.getElementById('csvInput'),
         dropZone: document.getElementById('dropZone'),
         exportCleanBtn: document.getElementById('exportCleanBtn'),
+        exportDupBtn: document.getElementById('exportDupBtn'),
+        exportBadBtn: document.getElementById('exportBadBtn'),
+        exportAllBtn: document.getElementById('exportAllBtn'),
         resultCard: document.getElementById('resultCard'),
         stTotal: document.getElementById('stTotal'),
         stOk: document.getElementById('stOk'),
+        stFreeMail: document.getElementById('stFreeMail'),
         stDup: document.getElementById('stDup'),
         stBad: document.getElementById('stBad'),
+        stTrashPct: document.getElementById('stTrashPct'),
+        filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
+        searchInput: document.getElementById('searchInput'),
         rowsBody: document.getElementById('rowsBody'),
         freeCapNote: document.getElementById('freeCapNote'),
         toast: document.getElementById('toast')
       };
 
-      let lastAnalysis = [];
+      let allRows = [];
+      let totalSourceRows = 0;
+      let activeFilter = 'all';
+      let searchQuery = '';
       let toastTimer = null;
+
+      function syncAdminFlagFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('pro_unlock') === '1') {
+            localStorage.setItem(PRO_UNLOCK_KEY, '1');
+          } else if (params.get('pro_unlock') === '0') {
+            localStorage.removeItem(PRO_UNLOCK_KEY);
+          }
+        } catch {}
+      }
+
+      function isProUnlocked() {
+        try {
+          return localStorage.getItem(PRO_UNLOCK_KEY) === '1';
+        } catch {
+          return false;
+        }
+      }
 
       function showToast(msg) {
         el.toast.textContent = msg;
         el.toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 1800);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 1900);
       }
 
       function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({
+        return String(str ?? '').replace(/[&<>"']/g, m => ({
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[m]));
       }
@@ -278,43 +367,55 @@
         });
       }
 
-      function isPro() {
-        return localStorage.getItem(STORAGE_PRO) === '1';
-      }
-
       function refreshPlanUI() {
-        if (isPro()) {
-          el.planBadge.textContent = 'PRO • активно';
+        const pro = isProUnlocked();
+        const hasRows = allRows.length > 0;
+
+        if (pro) {
+          el.planBadge.textContent = 'PRO • режим перевірки (адмін)';
           el.planBadge.classList.add('pro');
           el.openPayBtn.textContent = '✓ PRO активний';
-          el.exportCleanBtn.textContent = '⬇ Експорт чистих (CSV)';
-          el.exportCleanBtn.disabled = lastAnalysis.length === 0;
+          el.exportCleanBtn.textContent = '⬇ Чисті CSV';
+          el.exportDupBtn.textContent = '⬇ Дублі CSV';
+          el.exportBadBtn.textContent = '⬇ Помилки CSV';
+          el.exportAllBtn.textContent = '⬇ Повний звіт CSV';
         } else {
           el.planBadge.textContent = `FREE • до ${FREE_ROW_LIMIT} рядків`;
           el.planBadge.classList.remove('pro');
           el.openPayBtn.textContent = `💳 PRO • ${PRO_PRICE_UAH} грн`;
-          el.exportCleanBtn.textContent = '🔒 Експорт чистих (PRO)';
-          el.exportCleanBtn.disabled = lastAnalysis.length === 0;
+          el.exportCleanBtn.textContent = '🔒 Чисті CSV';
+          el.exportDupBtn.textContent = '🔒 Дублі CSV';
+          el.exportBadBtn.textContent = '🔒 Помилки CSV';
+          el.exportAllBtn.textContent = '🔒 Повний звіт CSV';
         }
+
+        el.exportCleanBtn.disabled = !hasRows;
+        el.exportDupBtn.disabled = !hasRows;
+        el.exportBadBtn.disabled = !hasRows;
+        el.exportAllBtn.disabled = !hasRows;
       }
 
       function detectDelimiter(text) {
         const firstLine = text.split(/\r?\n/)[0] || '';
-        const commas = (firstLine.match(/,/g) || []).length;
-        const semis = (firstLine.match(/;/g) || []).length;
-        return semis > commas ? ';' : ',';
+        const counts = {
+          ',': (firstLine.match(/,/g) || []).length,
+          ';': (firstLine.match(/;/g) || []).length,
+          '\t': (firstLine.match(/\t/g) || []).length
+        };
+        return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] || ',';
       }
 
       function parseCSV(text) {
-        const delim = detectDelimiter(text);
+        const cleanText = String(text || '').replace(/^\uFEFF/, '');
+        const delim = detectDelimiter(cleanText);
         const rows = [];
         let row = [];
         let cell = '';
         let inQuotes = false;
 
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const next = text[i + 1];
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          const next = cleanText[i + 1];
           if (ch === '"' && inQuotes && next === '"') {
             cell += '"';
             i++;
@@ -342,104 +443,231 @@
 
       function extractEmail(cells) {
         for (const c of cells) {
-          const m = c.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+          const m = String(c || '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
           if (m) return m[0].toLowerCase();
         }
         return '';
       }
 
-      function analyzeCSV(text) {
-        const parsed = parseCSV(text);
-        if (!parsed.length) return;
-
-        const firstLower = parsed[0].join(' ').toLowerCase();
-        const hasHeader = firstLower.includes('email') || firstLower.includes('company') || firstLower.includes('mail');
-        const dataRows = hasHeader ? parsed.slice(1) : parsed;
-
-        const maxRows = isPro() ? dataRows.length : Math.min(dataRows.length, FREE_ROW_LIMIT);
-        const seenEmails = new Set();
-
-        const results = dataRows.slice(0, maxRows).map((cells, idx) => {
-          const company = cells[0] || `Рядок ${idx + 1}`;
-          const email = extractEmail(cells);
-
-          if (!email || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
-            return { company, email: cells[1] || '—', status: 'bad', label: 'Помилка', reason: 'Невалідний або відсутній email' };
+      function normalizePhone(cells) {
+        for (const c of cells) {
+          const s = String(c || '');
+          if (s.includes('@')) continue;
+          const digits = s.replace(/\D/g, '');
+          if (digits.length >= 9 && digits.length <= 15) {
+            if (digits.length === 10 && digits.startsWith('0')) return `+38${digits}`;
+            if (digits.length === 12 && digits.startsWith('380')) return `+${digits}`;
+            return `+${digits}`;
           }
-          const domain = email.split('@')[1];
-          if (DISPOSABLE_DOMAINS.has(domain) || /\.(con|cim|orgn)$/i.test(domain)) {
-            return { company, email, status: 'bad', label: 'Сміття', reason: `Підозрілий домен (${domain})` };
-          }
-          if (seenEmails.has(email)) {
-            return { company, email, status: 'warn', label: 'Дублікат', reason: 'Повтор email у базі' };
-          }
-          seenEmails.add(email);
-          return { company, email, status: 'ok', label: 'Чистий', reason: 'Готово до запуску' };
-        });
-
-        lastAnalysis = results;
-        renderResults(results, dataRows.length);
+        }
+        return '—';
       }
 
-      function renderResults(results, totalSourceRows) {
-        const okCount = results.filter(r => r.status === 'ok').length;
-        const dupCount = results.filter(r => r.status === 'warn').length;
-        const badCount = results.filter(r => r.status === 'bad').length;
+      function classifyRow(cells, idx, seenEmails, seenPhones) {
+        const company = (cells[0] || `Рядок ${idx + 1}`).trim();
+        const email = extractEmail(cells);
+        const phone = normalizePhone(cells);
+        const emailValid = Boolean(email && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email));
+        const domain = emailValid ? email.split('@')[1] : '—';
 
-        el.stTotal.textContent = String(results.length);
-        el.stOk.textContent = String(okCount);
-        el.stDup.textContent = String(dupCount);
-        el.stBad.textContent = String(badCount);
+        let status = 'ok';
+        let label = 'Чистий';
+        const reasons = [];
 
-        el.rowsBody.innerHTML = results.map(r => `
-          <tr>
-            <td>${escapeHtml(r.company)}</td>
-            <td>${escapeHtml(r.email)}</td>
-            <td><span class="badge ${r.status}">${r.label}</span></td>
-            <td>${escapeHtml(r.reason)}</td>
-          </tr>
-        `).join('');
+        if (!emailValid) {
+          status = 'bad';
+          label = 'Помилка';
+          reasons.push('Невалідний або відсутній email');
+        } else if (DISPOSABLE_DOMAINS.has(domain)) {
+          status = 'bad';
+          label = 'Сміття';
+          reasons.push(`Одноразовий домен (${domain})`);
+        } else if (TYPO_TLD_RE.test(domain)) {
+          status = 'bad';
+          label = 'Помилка';
+          reasons.push(`Опечатка в домені (${domain})`);
+        } else if (seenEmails.has(email)) {
+          status = 'warn';
+          label = 'Дублікат';
+          reasons.push('Повтор email у базі');
+        } else if (FREE_MAIL_DOMAINS.has(domain)) {
+          status = 'free';
+          label = 'Безкоштовна';
+          reasons.push(`Публічна пошта (${domain})`);
+        } else {
+          reasons.push('Корпоративний B2B-контакт');
+        }
 
-        el.freeCapNote.textContent = (!isPro() && totalSourceRows > FREE_ROW_LIMIT)
-          ? `У FREE-версії показано перші ${FREE_ROW_LIMIT} з ${totalSourceRows} рядків. Оплатіть ${PRO_PRICE_UAH} грн для повної бази та експорту.`
-          : `Оброблено ${results.length} рядків. Чистих контактів для експорту: ${okCount}.`;
+        if (phone === '—') {
+          if (status === 'ok' || status === 'free') reasons.push('без телефону');
+        } else if (seenPhones.has(phone) && status !== 'bad') {
+          if (status === 'ok' || status === 'free') {
+            status = 'warn';
+            label = 'Дублікат';
+          }
+          reasons.push('повтор телефону');
+        }
+
+        if (emailValid) seenEmails.add(email);
+        if (phone !== '—') seenPhones.add(phone);
+
+        return {
+          id: `${idx}-${email || company}`,
+          company,
+          email: email || (cells[1] || '—'),
+          phone,
+          domain,
+          status,
+          label,
+          reason: reasons.join(' • ')
+        };
+      }
+
+      function analyzeCSV(text) {
+        const parsed = parseCSV(text);
+        if (!parsed.length) {
+          showToast('Файл порожній або не розпізнано CSV');
+          return;
+        }
+
+        const firstLower = parsed[0].join(' ').toLowerCase();
+        const hasHeader = firstLower.includes('email') || firstLower.includes('company') || firstLower.includes('mail') || firstLower.includes('phone');
+        const dataRows = hasHeader ? parsed.slice(1) : parsed;
+        totalSourceRows = dataRows.length;
+
+        const maxRows = isProUnlocked() ? dataRows.length : Math.min(dataRows.length, FREE_ROW_LIMIT);
+        const seenEmails = new Set();
+        const seenPhones = new Set();
+
+        allRows = dataRows.slice(0, maxRows).map((cells, idx) =>
+          classifyRow(cells, idx, seenEmails, seenPhones)
+        );
+
+        activeFilter = 'all';
+        searchQuery = '';
+        el.searchInput.value = '';
+        el.filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
 
         el.resultCard.hidden = false;
+        renderStatsAndTable();
+      }
+
+      function renderStatsAndTable() {
+        const total = allRows.length;
+        const okCount = allRows.filter(r => r.status === 'ok').length;
+        const freeCount = allRows.filter(r => r.status === 'free').length;
+        const dupCount = allRows.filter(r => r.status === 'warn').length;
+        const badCount = allRows.filter(r => r.status === 'bad').length;
+        const trashCount = dupCount + badCount;
+        const trashPct = total ? Math.round((trashCount / total) * 100) : 0;
+
+        el.stTotal.textContent = String(total);
+        el.stOk.textContent = String(okCount);
+        el.stFreeMail.textContent = String(freeCount);
+        el.stDup.textContent = String(dupCount);
+        el.stBad.textContent = String(badCount);
+        el.stTrashPct.textContent = `${trashPct}%`;
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allRows.filter(r => {
+          const matchesFilter = activeFilter === 'all' || r.status === activeFilter;
+          if (!matchesFilter) return false;
+          if (!q) return true;
+          return [r.company, r.email, r.phone, r.domain, r.reason].some(v =>
+            String(v || '').toLowerCase().includes(q)
+          );
+        });
+
+        el.rowsBody.innerHTML = filtered.length
+          ? filtered.map(r => `
+            <tr data-id="${escapeHtml(r.id)}">
+              <td>${escapeHtml(r.company)}</td>
+              <td>${escapeHtml(r.email)}</td>
+              <td>${escapeHtml(r.phone)}</td>
+              <td>${escapeHtml(r.domain)}</td>
+              <td><span class="badge ${r.status}">${escapeHtml(r.label)}</span></td>
+              <td>${escapeHtml(r.reason)}</td>
+              <td><button type="button" class="copy-btn del-row-btn" data-del="${escapeHtml(r.id)}">Видалити</button></td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">Нічого не знайдено за поточним фільтром</td></tr>`;
+
+        document.querySelectorAll('.del-row-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.del;
+            allRows = allRows.filter(r => r.id !== id);
+            renderStatsAndTable();
+            showToast('Рядок видалено');
+          });
+        });
+
+        if (!isProUnlocked() && totalSourceRows > FREE_ROW_LIMIT) {
+          el.freeCapNote.textContent = `У FREE-версії показано перші ${FREE_ROW_LIMIT} з ${totalSourceRows} рядків. Для повної бази та експорту оплатіть ${PRO_PRICE_UAH} грн і надішліть чек @${TELEGRAM_HANDLE}.`;
+        } else {
+          el.freeCapNote.textContent = `Показано ${filtered.length} з ${total} рядків у таблиці (всього у файлі: ${totalSourceRows}).`;
+        }
+
         refreshPlanUI();
       }
 
-      function exportCleanCSV() {
-        if (!isPro()) {
-          el.payModal.classList.add('open');
+      function downloadCSV(filename, rows) {
+        if (!rows.length) {
+          showToast('Немає рядків для експорту');
           return;
         }
-        const cleanRows = lastAnalysis.filter(r => r.status === 'ok');
-        if (!cleanRows.length) return;
-
-        const csvLines = [
-          'company,email,status',
-          ...cleanRows.map(r => `"${r.company.replace(/"/g, '""')}","${r.email.replace(/"/g, '""')}",valid`)
+        const header = ['company', 'email', 'phone', 'domain', 'status', 'reason'];
+        const lines = [
+          header.join(';'),
+          ...rows.map(r => [r.company, r.email, r.phone, r.domain, r.label, r.reason]
+            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`)
+            .join(';'))
         ];
-        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const bom = '\uFEFF';
+        const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'leadcheck-clean.csv';
+        a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
+        showToast(`Експортовано ${filename}`);
       }
 
+      function handleExport(mode) {
+        if (!isProUnlocked()) {
+          el.payModal.classList.add('open');
+          showToast(`Оплатіть ${PRO_PRICE_UAH} грн та надішліть чек @${TELEGRAM_HANDLE}`);
+          return;
+        }
+        if (mode === 'clean') {
+          downloadCSV('leadcheck-clean.csv', allRows.filter(r => r.status === 'ok' || r.status === 'free'));
+        } else if (mode === 'dup') {
+          downloadCSV('leadcheck-duplicates.csv', allRows.filter(r => r.status === 'warn'));
+        } else if (mode === 'bad') {
+          downloadCSV('leadcheck-errors.csv', allRows.filter(r => r.status === 'bad'));
+        } else {
+          downloadCSV('leadcheck-full-report.csv', allRows);
+        }
+      }
+
+      // Події
       el.openPayBtn.addEventListener('click', () => el.payModal.classList.add('open'));
       el.closePayBtn.addEventListener('click', () => el.payModal.classList.remove('open'));
       el.payModal.addEventListener('click', e => {
         if (e.target === el.payModal) el.payModal.classList.remove('open');
       });
 
-      el.confirmPaidBtn.addEventListener('click', () => {
-        localStorage.setItem(STORAGE_PRO, '1');
-        el.payModal.classList.remove('open');
-        showToast('PRO активовано!');
-        refreshPlanUI();
+      el.filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter || 'all';
+          el.filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+          renderStatsAndTable();
+        });
+      });
+
+      el.searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value || '';
+        renderStatsAndTable();
       });
 
       el.demoCsvBtn.addEventListener('click', () => analyzeCSV(SAMPLE_CSV));
@@ -448,15 +676,27 @@
         if (!file) return;
         analyzeCSV(await file.text());
       });
-      el.dropZone.addEventListener('dragover', e => e.preventDefault());
+      el.dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        el.dropZone.style.borderColor = 'var(--ok)';
+      });
+      el.dropZone.addEventListener('dragleave', () => {
+        el.dropZone.style.borderColor = 'rgba(56,189,248,0.4)';
+      });
       el.dropZone.addEventListener('drop', async e => {
         e.preventDefault();
+        el.dropZone.style.borderColor = 'rgba(56,189,248,0.4)';
         const file = e.dataTransfer?.files?.[0];
         if (!file) return;
         analyzeCSV(await file.text());
       });
-      el.exportCleanBtn.addEventListener('click', exportCleanCSV);
 
+      el.exportCleanBtn.addEventListener('click', () => handleExport('clean'));
+      el.exportDupBtn.addEventListener('click', () => handleExport('dup'));
+      el.exportBadBtn.addEventListener('click', () => handleExport('bad'));
+      el.exportAllBtn.addEventListener('click', () => handleExport('all'));
+
+      syncAdminFlagFromUrl();
       renderPaymentDetails();
       refreshPlanUI();
     })();
