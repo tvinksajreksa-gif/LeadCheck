@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadCheck – CSV lead data audit</title>
+<meta name="color-scheme" content="light">
+<style>
+:root{--navy:#0b2a5b;--navy2:#17408a;--ink:#14233f;--muted:#5a6a86;--line:#dce3ef;--soft:#f3f6fb;--ok:#0f7a4a;--okbg:#e2f4ea;--warn:#8f5600;--warnbg:#fcefd6;--bad:#b3261e;--badbg:#fce8e6;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #6f9bf0;outline-offset:2px}
+.bar{border-bottom:1px solid var(--line);background:#fff}
+.bar .in{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--navy);letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.tag{font-size:13px;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:clamp(26px,4.6vw,38px);line-height:1.15;margin:0 0 10px;color:var(--navy);letter-spacing:-.02em;max-width:18ch}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:42px}
+.btn:hover{background:var(--navy2)}
+.btn.alt{background:#fff;color:var(--navy)}
+.btn.alt:hover{background:var(--soft)}
+.drop{display:block;border:2px dashed #9db3d9;border-radius:12px;background:var(--soft);padding:34px 20px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:#e8eefa;border-color:var(--navy)}
+.drop strong{display:block;font-size:17px;color:var(--navy);margin-bottom:4px}
+.drop span{color:var(--muted)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid #6f9bf0;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.err{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--badbg);color:var(--bad);border:1px solid #f3c2bd}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h2{margin:0;font-size:22px;color:var(--navy)}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px;word-break:break-word}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+.score{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:var(--navy);color:#fff;border-color:var(--navy)}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.2) 0);display:grid;place-items:center;margin:4px 0 12px}
+.ring div{width:134px;height:134px;border-radius:50%;background:var(--navy);display:grid;place-items:center;font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.score .lbl{font-weight:600;font-size:16px}
+.score .sub{font-size:13px;opacity:.8;margin-top:4px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.f h3{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:600}
+.f .v{font-size:26px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:#e6ecf6;margin:8px 0;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--navy2);border-radius:99px}
+.f small{color:var(--muted);font-size:13px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.sum .card{padding:14px}
+.sum b{display:block;font-size:24px;color:var(--navy);font-variant-numeric:tabular-nums}
+.sum span{color:var(--muted);font-size:13px}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.map label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+select,input[type=search]{width:100%;border:1px solid #c3cfe4;border-radius:8px;padding:9px 10px;background:#fff;min-height:40px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px;align-items:center}
+.tools input[type=search]{flex:1 1 220px;max-width:340px}
+.tools select{width:auto;flex:0 0 auto}
+.count{margin-left:auto;color:var(--muted);font-size:13px}
+.wrap{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:620px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:600;color:var(--navy);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #edf1f7;vertical-align:top;max-width:260px;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+td.n{color:var(--muted);font-variant-numeric:tabular-nums}
+.miss{color:var(--muted);font-style:italic}
+.badv{color:var(--bad);font-weight:600}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;margin:0 4px 4px 0;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.chip.bad{background:var(--badbg);color:var(--bad)}
+.chip.miss2{background:#eceff5;color:#46546e}
+.note{color:var(--muted);font-size:13px;margin-top:14px;max-width:80ch}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.sum,.map{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){main{padding:20px 14px 40px}.bar .in{padding:12px 14px}.fields,.sum,.map{grid-template-columns:1fr}.tag{display:none}.count{margin-left:0;width:100%}.tools select{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b2a5b"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    LeadCheck
+  </div>
+  <div class="tag">Runs in your browser. Nothing is uploaded.</div>
+</div></header>
+
+<main>
+  <section id="intro">
+    <h1>Check your lead list before you use it</h1>
+    <p class="lead">Upload a CSV and LeadCheck finds missing values and badly formatted phone numbers, emails and websites, then scores how complete your data is.</p>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".csv,text/csv,text/plain">
+      <strong>Drop a CSV file here, or select one</strong>
+      <span>Needs a header row. Works with commas, semicolons or tabs.</span>
+    </label>
+    <div class="row"><button class="btn alt" id="sample" type="button">Try sample data</button></div>
+    <div class="err hidden" id="error" role="alert"></div>
+    <p class="note">LeadCheck tests format only. It can’t confirm that a website loads, a phone rings or an email inbox exists.</p>
+  </section>
+
+  <section id="results" class="hidden" aria-live="polite">
+    <div class="top">
+      <div><h2>Audit results</h2><p id="meta"></p></div>
+      <div class="row" style="margin:0">
+        <button class="btn" id="download" type="button">Download report (CSV)</button>
+        <button class="btn alt" id="reset" type="button">Check another file</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card score">
+        <div class="ring" id="ring"><div id="scoreNum">0%</div></div>
+        <div class="lbl" id="scoreLbl"></div>
+        <div class="sub">Share of cells filled in</div>
+      </div>
+      <div class="card"><div class="fields" id="fields"></div></div>
+    </div>
+
+    <div class="sum" id="sum"></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;color:var(--navy);margin-bottom:10px">Column mapping</div>
+      <div class="map" id="map"></div>
+      <div class="tag" style="font-size:13px">Columns are matched by header name. Change a column here if LeadCheck guessed wrong.</div>
+    </div>
+
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search company, website, phone or email" aria-label="Search rows">
+      <select id="flt" aria-label="Filter rows">
+        <option value="all">All rows</option>
+        <option value="issues">Rows with issues</option>
+        <option value="missing">Missing values</option>
+        <option value="invalid">Invalid format</option>
+        <option value="clean">Complete rows</option>
+      </select>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>#</th><th>Company</th><th>Website</th><th>Phone</th><th>Email</th><th>Issues</th><th>Filled</th><th>Status</th></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <div class="empty hidden" id="none">No rows match this filter.</div>
+    </div>
+    <p class="note" id="cap"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var FIELDS=[
+ {key:"company",label:"Company name",re:/^(company|business|organi[sz]ation|account|firm|name)/i},
+ {key:"website",label:"Website",re:/(web ?site|url|domain|site|web)/i},
+ {key:"phone",label:"Phone",re:/(phone|\btel|mobile|cell)/i},
+ {key:"email",label:"Email",re:/e-?mail/i}
+];
+var MAX_ROWS_SHOWN=500, MAX_BYTES=25*1024*1024;
+var state={name:"",headers:[],rows:[],map:{},res:[],mapped:[]};
+var $=function(id){return document.getElementById(id)};
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------- CSV parsing ---------- */
+function detectDelim(t){
+  var line="",q=false,i,c;
+  for(i=0;i<t.length;i++){c=t[i];if(c==='"')q=!q;if(!q&&(c==="\n"||c==="\r"))break;line+=c}
+  var best=",",n=-1;
+  [",",";","\t"].forEach(function(d){var k=0,q2=false;for(var j=0;j<line.length;j++){if(line[j]==='"')q2=!q2;else if(!q2&&line[j]===d)k++}if(k>n){n=k;best=d}});
+  return best;
+}
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  var d=detectDelim(text),rows=[],row=[],cell="",q=false,i,c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(q){
+      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c;
+    }else if(c==='"'&&cell===""){q=true}
+    else if(c===d){row.push(cell);cell=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";rows.push(row);row=[]}
+    else cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(function(r){return r.some(function(v){return v.trim()!==""})});
+}
+
+/* ---------- Checks (format only) ---------- */
+var MISSING=/^(n\/?a|na|none|null|nil|undefined|unknown|tbd|-+|\.+)$/i;
+function isMissing(v){return v===""||MISSING.test(v)}
+var CHECK={
+  company:function(v){return v.length>=2&&/[A-Za-z0-9\u00C0-\uFFFF]/.test(v)},
+  website:function(v){
+    if(/\s/.test(v))return false;
+    try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v);
+      if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
+      var h=u.hostname;return /^([a-z0-9\u00C0-\uFFFF]([a-z0-9\u00C0-\uFFFF-]*[a-z0-9\u00C0-\uFFFF])?\.)+[a-z\u00C0-\uFFFF]{2,}$/i.test(h)
+    }catch(e){return false}
+  },
+  phone:function(v){
+    var s=v.replace(/\s*(ext\.?|extension|x|#)\s*\d{1,6}$/i,"");
+    if(!/^\+?[\d\s().\-]+$/.test(s))return false;
+    var dg=s.replace(/\D/g,"");
+    if(/^(\d)\1+$/.test(dg))return false;
+    if(s.trim()[0]==="+")return dg.length>=8&&dg.length<=15;
+    return dg.length===10||(dg.length===11&&dg[0]==="1");
+  },
+  email:function(v){
+    if(v.length>254||/\s/.test(v)||/\.\./.test(v))return false;
+    return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v)&&v.split("@")[0].length<=64&&v[0]!=="."&&v.split("@")[0].slice(-1)!==".";
+  }
+};
+
+/* ---------- Mapping + analysis ---------- */
+function autoMap(headers){
+  var map={},used={};
+  ["email","phone","website","company"].forEach(function(k){
+    var f=FIELDS.filter(function(x){return x.key===k})[0];
+    for(var i=0;i<headers.length;i++){
+      if(!used[i]&&f.re.test(headers[i].trim())){map[k]=String(i);used[i]=1;return}
+    }
+    map[k]="";
+  });
+  return map;
+}
+function analyze(){
+  var mapped=FIELDS.filter(function(f){return state.map[f.key]!==""});
+  state.mapped=mapped;
+  state.res=state.rows.map(function(r,i){
+    var cells={},filled=0,problems=0,issues=[];
+    FIELDS.forEach(function(f){
+      if(state.map[f.key]===""){cells[f.key]={raw:"",st:"unmapped"};return}
+      var raw=(r[+state.map[f.key]]||"").trim(),st;
+      if(isMissing(raw)){st="missing";raw="";issues.push({t:f.label+": missing",c:"miss2"})}
+      else{filled++;st=CHECK[f.key](raw)?"ok":"invalid";if(st==="invalid")issues.push({t:f.label+": invalid format",c:"bad"})}
+      if(st!=="ok")problems++;
+      cells[f.key]={raw:raw,st:st};
+    });
+    return{n:i+1,cells:cells,filled:filled,problems:problems,issues:issues,
+      pct:mapped.length?Math.round(filled/mapped.length*100):0,
+      status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"};
+  });
+}
+
+/* ---------- Rendering ---------- */
+function scoreLabel(p){return p>=90?"Excellent completeness":p>=75?"Good completeness":p>=50?"Needs work":"Mostly incomplete"}
+function render(){
+  analyze();
+  var res=state.res,mapped=state.mapped,total=res.length,cellsTotal=total*mapped.length,filled=0;
+  res.forEach(function(r){filled+=r.filled});
+  var score=cellsTotal?Math.round(filled/cellsTotal*100):0;
+  $("meta").textContent=state.name+" · "+total+" row"+(total===1?"":"s")+" · "+state.headers.length+" columns";
+  $("ring").style.setProperty("--p",score);
+  $("scoreNum").textContent=score+"%";
+  $("scoreLbl").textContent=mapped.length?scoreLabel(score):"No matching columns";
+
+  $("fields").innerHTML=FIELDS.map(function(f){
+    if(state.map[f.key]==="")return '<div class="f"><h3>'+esc(f.label)+'</h3><div class="v">–</div><small>Column not mapped</small></div>';
+    var ok=0,miss=0,inv=0;
+    res.forEach(function(r){var s=r.cells[f.key].st;if(s==="ok")ok++;else if(s==="missing")miss++;else inv++});
+    var p=total?Math.round((ok+inv)/total*100):0;
+    return '<div class="f"><h3>'+esc(f.label)+'</h3><div class="v">'+p+'%</div><div class="meter"><i style="width:'+p+'%"></i></div><small>'+miss+' missing · '+inv+' invalid format</small></div>';
+  }).join("");
+
+  var complete=res.filter(function(r){return r.status==="Complete"}).length;
+  var review=res.filter(function(r){return r.status==="Needs review"}).length;
+  var incomplete=res.filter(function(r){return r.status==="Incomplete"}).length;
+  var missCells=0,invCells=0;
+  res.forEach(function(r){FIELDS.forEach(function(f){var s=r.cells[f.key].st;if(s==="missing")missCells++;if(s==="invalid")invCells++})});
+  $("sum").innerHTML=[[complete,"Complete rows"],[review,"Rows to review"],[incomplete,"Incomplete rows"],[missCells+invCells,"Cells to fix ("+missCells+" missing, "+invCells+" invalid)"]]
+    .map(function(x){return '<div class="card"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>'}).join("");
+
+  $("map").innerHTML=FIELDS.map(function(f){
+    var o='<option value="">Not mapped</option>'+state.headers.map(function(h,i){return '<option value="'+i+'"'+(String(i)===state.map[f.key]?" selected":"")+'>'+esc(h||"(column "+(i+1)+")")+'</option>'}).join("");
+    return '<div><label for="m_'+f.key+'">'+esc(f.label)+'</label><select id="m_'+f.key+'" data-k="'+f.key+'">'+o+'</select></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#map select"),function(s){
+    s.addEventListener("change",function(){state.map[s.getAttribute("data-k")]=s.value;render()});
+  });
+  renderTable();
+}
+function cellHTML(c){
+  if(c.st==="unmapped")return '<span class="miss">Not mapped</span>';
+  if(c.st==="missing")return '<span class="miss">Missing</span>';
+  if(c.st==="invalid")return '<span class="badv">'+esc(c.raw)+'</span>';
+  return esc(c.raw);
+}
+function renderTable(){
+  var q=$("q").value.trim().toLowerCase(),f=$("flt").value;
+  var list=state.res.filter(function(r){
+    if(f==="issues"&&r.problems===0)return false;
+    if(f==="clean"&&r.problems>0)return false;
+    if(f==="missing"&&!FIELDS.some(function(x){return r.cells[x.key].st==="missing"}))return false;
+    if(f==="invalid"&&!FIELDS.some(function(x){return r.cells[x.key].st==="invalid"}))return false;
+    if(q&&!FIELDS.some(function(x){return r.cells[x.key].raw.toLowerCase().indexOf(q)>-1}))return false;
+    return true;
+  });
+  var shown=list.slice(0,MAX_ROWS_SHOWN);
+  $("body").innerHTML=shown.map(function(r){
+    var cls=r.status==="Complete"?"ok":r.status==="Needs review"?"warn":"bad";
+    return '<tr><td class="n">'+r.n+'</td>'+FIELDS.map(function(x){return '<td>'+cellHTML(r.cells[x.key])+'</td>'}).join("")+
+      '<td>'+(r.issues.length?r.issues.map(function(i){return '<span class="chip '+i.c+'">'+esc(i.t)+'</span>'}).join(""):'<span class="miss">None</span>')+'</td>'+
+      '<td class="n">'+r.pct+'%</td><td><span class="chip '+cls+'">'+r.status+'</span></td></tr>';
+  }).join("");
+  $("none").classList.toggle("hidden",list.length>0);
+  $("count").textContent=list.length+" of "+state.res.length+" rows";
+  $("cap").textContent=list.length>MAX_ROWS_SHOWN?"The table shows the first "+MAX_ROWS_SHOWN+" matching rows. The downloaded report includes all "+state.res.length+" rows.":"";
+}
+
+/* ---------- Report download ---------- */
+function csvCell(v){
+  v=String(v==null?"":v);
+  if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v; /* blocks spreadsheet formula injection */
+  return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function download(){
+  var head=["Row","Company","Website","Phone","Email","Company status","Website status","Phone status","Email status","Filled %","Row status","Issues"];
+  var lines=[head.map(csvCell).join(",")];
+  state.res.forEach(function(r){
+    var c=r.cells;
+    lines.push([r.n,c.company.raw,c.website.raw,c.phone.raw,c.email.raw,c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,r.issues.map(function(i){return i.t}).join("; ")].map(csvCell).join(","));
+  });
+  var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="leadcheck-report-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+
+/* ---------- Loading ---------- */
+function showError(m){var e=$("error");e.textContent=m;e.classList.toggle("hidden",!m)}
+function load(text,name){
+  var rows=parseCSV(text);
+  if(rows.length<2){showError("This file has no data rows. Add a header row and at least one row of data, then try again.");return}
+  var headers=rows[0].map(function(h){return h.trim()});
+  state.name=name;state.headers=headers;
+  var n=headers.length;
+  state.rows=rows.slice(1).map(function(r){while(r.length<n)r.push("");return r});
+  state.map=autoMap(headers);
+  if(FIELDS.every(function(f){return state.map[f.key]===""})){
+    showError("No columns named company, website, phone or email were found. Rename your headers and try again.");return
+  }
+  showError("");
+  $("q").value="";$("flt").value="all";
+  $("intro").classList.add("hidden");$("results").classList.remove("hidden");
+  render();window.scrollTo(0,0);
+}
+function readFile(file){
+  if(!file)return;
+  if(file.size>MAX_BYTES){showError("This file is larger than 25 MB. Split it into smaller CSV files and try again.");return}
+  var rd=new FileReader();
+  rd.onload=function(){load(String(rd.result),file.name)};
+  rd.onerror=function(){showError("The file couldn’t be read. Try saving it again as a CSV.")};
+  rd.readAsText(file);
+}
+var SAMPLE='Company Name,Website,Phone,Email\n'+
+'Arrington Roofing Company,https://arringtonroofing.com,(214) 698-8443,info@arringtonroofing.com\n'+
+'New View Roofing,newviewroofing.com,469-232-7220,info@newviewroofing.com\n'+
+'Total Roofing & Reconstruction,www.totalroofing.com,(972) 299-5433,contact@totalroofing\n'+
+'Quality Tops Roofing,qualitytopsroofing.com,817-469,info@qualitytopsroofing.com\n'+
+'Compass Roofing,,(817) 349-3129,\n'+
+'Pertex Roofing and Construction LLC,,(214) 734-6270,N/A\n'+
+'Slate Roofing,buildslate com,,sales@buildslate.com\n'+
+'Roof Experts USA,,,\n'+
+'"Smith, Jones & Sons Roofing",https://smithjonesroofing.com,+1 972 555 0148,office@smithjonesroofing.com\n';
+
+$("file").addEventListener("change",function(e){readFile(e.target.files[0]);e.target.value=""});
+var drop=$("drop");
+["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0])});
+$("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads.csv")});
+$("download").addEventListener("click",download);
+$("reset").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("")});
+$("q").addEventListener("input",renderTable);
+$("flt").addEventListener("change",renderTable);
+})();
+</script>
+</body>
+</html>
