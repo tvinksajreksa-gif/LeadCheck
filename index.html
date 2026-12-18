@@ -122,7 +122,16 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
     </div>
 
     <div class="sum" id="sum"></div>
-
+<div class="card" id="duplicates" style="margin-bottom:16px">
+  <h3 style="color:var(--navy);margin:0 0 12px">Duplicate Detection</h3>
+  <div class="sum" id="duplicateStats">
+    <div class="card"><b>0</b><span>Companies</span></div>
+    <div class="card"><b>0</b><span>Emails</span></div>
+    <div class="card"><b>0</b><span>Phones</span></div>
+    <div class="card"><b>0</b><span>Websites</span></div>
+  </div>
+  <div id="duplicateDetails"></div>
+</div>
     <div class="card" style="margin-bottom:16px">
       <div style="font-weight:600;color:var(--navy);margin-bottom:10px">Column mapping</div>
       <div class="map" id="map"></div>
@@ -282,7 +291,8 @@ $("sum").innerHTML
   Array.prototype.forEach.call(document.querySelectorAll("#map select"),function(s){
     s.addEventListener("change",function(){state.map[s.getAttribute("data-k")]=s.value;render()});
   });
-  renderTable();
+renderDuplicates();
+renderTable();
 }
 function cellHTML(c){
   if(c.st==="unmapped")return '<span class="miss">Not mapped</span>';
@@ -311,7 +321,65 @@ function renderTable(){
   $("count").textContent=list.length+" of "+state.res.length+" rows";
   $("cap").textContent=list.length>MAX_ROWS_SHOWN?"The table shows the first "+MAX_ROWS_SHOWN+" matching rows. The downloaded report includes all "+state.res.length+" rows.":"";
 }
+/* ---------- Duplicate Detection ---------- */
+function renderDuplicates(){
+  var keys=["company","email","phone","website"];
+  var labels=["Companies","Emails","Phones","Websites"];
+  var results={};
 
+  keys.forEach(function(key){
+    var groups={};
+
+    state.res.forEach(function(r){
+      var cell=r.cells[key];
+      if(!cell || !cell.raw) return;
+
+      var value=cell.raw.trim().toLowerCase();
+
+      if(key==="company") value=value.replace(/\s+/g," ");
+      if(key==="phone") value=value.replace(/\D/g,"");
+      if(key==="website"){
+        value=value.replace(/^https?:\/\//,"")
+                   .replace(/^www\./,"")
+                   .replace(/\/+$/,"");
+      }
+
+      if(!value) return;
+      if(!groups[value]) groups[value]=[];
+      groups[value].push(r.n);
+    });
+
+    results[key]=Object.keys(groups).filter(function(v){
+      return groups[v].length>1;
+    }).map(function(v){
+      return {value:v,rows:groups[v]};
+    });
+  });
+
+  $("duplicateStats").innerHTML=keys.map(function(key,i){
+    return '<div class="card"><b>'+results[key].length+
+      '</b><span>'+labels[i]+' duplicate groups</span></div>';
+  }).join("");
+
+  var html="";
+  keys.forEach(function(key,i){
+    if(!results[key].length) return;
+
+    html+='<div style="margin-top:12px"><b>'+labels[i]+'</b>';
+
+    results[key].forEach(function(item){
+      html+='<div style="padding:8px 0;border-bottom:1px solid #eee">'+
+        '<span>'+esc(item.value)+'</span>'+
+        '<small style="display:block;color:#777">Rows: '+item.rows.join(", ")+'</small>'+
+        '</div>';
+    });
+
+    html+='</div>';
+  });
+
+  $("duplicateDetails").innerHTML=html ||
+    '<p style="color:green">No duplicates found.</p>';
+}
 /* ---------- Report download ---------- */
 function csvCell(v){
   v=String(v==null?"":v);
