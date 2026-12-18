@@ -23,18 +23,19 @@
     .hidden { display: none !important; }
     body {
       min-height: 100dvh;
-      background: radial-gradient(circle at 15% 10%, rgba(56,189,248,0.16), transparent 40%),
-                  radial-gradient(circle at 85% 90%, rgba(167,139,250,0.16), transparent 45%),
-                  var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56,189,248,0.17), transparent 40%),
+        radial-gradient(circle at 88% 92%, rgba(167,139,250,0.17), transparent 45%),
+        var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      padding: 20px 16px 64px;
+      padding: 20px 16px 68px;
     }
-    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
-      padding: 14px 18px; backdrop-filter: blur(18px);
+      background: var(--glass); border: 1px solid var(--border); border-radius: 22px;
+      padding: 14px 18px; backdrop-filter: blur(18px); position: sticky; top: 10px; z-index: 30;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; cursor: pointer; }
     .logo {
@@ -43,12 +44,14 @@
     }
     .nav-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .nav-seg button { border: none; border-radius: 0; padding: 7px 11px; background: transparent; font-size: 12px; }
-    .nav-seg button.active { background: rgba(56,189,248,0.22); color: var(--ink); }
+    .nav-seg button.active { background: rgba(56,189,248,0.24); color: var(--ink); }
     .plan-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
       font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--glass-hi);
+      font-variant-numeric: tabular-nums;
     }
-    .plan-pill.pro { border-color: rgba(52,211,153,0.45); color: var(--ok); background: rgba(52,211,153,0.12); }
+    .plan-pill.pro { border-color: rgba(52,211,153,0.5); color: var(--ok); background: rgba(52,211,153,0.14); }
+    .clock-pill { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .card {
       background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
@@ -58,13 +61,21 @@
     .pill { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
     h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 10px; }
     .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .lead { color: var(--muted); font-size: 15px; max-width: 760px; line-height: 1.5; }
-    .note, .err { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .lead { color: var(--muted); font-size: 15px; max-width: 820px; line-height: 1.5; }
+    .note, .err { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
     .err { color: var(--bad); font-weight: 700; }
 
+    .client-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .inp {
+      width: 100%; padding: 10px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: var(--ink); font-size: 13px;
+    }
+
     .drop {
-      position: relative; overflow: hidden; margin-top: 16px; border: 2px dashed rgba(56,189,248,0.45);
-      border-radius: 18px; padding: 28px; text-align: center; background: rgba(56,189,248,0.04);
+      position: relative; overflow: hidden; margin-top: 14px; border: 2px dashed rgba(56,189,248,0.45);
+      border-radius: 18px; padding: 26px; text-align: center; background: rgba(56,189,248,0.04);
     }
     .drop.over { border-color: var(--ok); background: rgba(52,211,153,0.08); }
     .drop h3 { font-size: 17px; margin-bottom: 6px; }
@@ -75,9 +86,12 @@
       position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--glass-hi);
       color: var(--ink); padding: 10px 15px; border-radius: 13px; font-weight: 700; font-size: 13px;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+      transition: transform 0.12s ease, border-color 0.2s ease;
     }
+    button:active, .btn:active { transform: scale(0.98); }
     select { background: #0b1120; }
     button.primary, .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101d; border: none; }
+    button.danger { border-color: rgba(251,113,133,0.45); color: var(--bad); background: rgba(251,113,133,0.09); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .ripple-wave {
       position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%) scale(0);
@@ -86,52 +100,72 @@
     @keyframes ripple { to { transform: translate(-50%,-50%) scale(18); opacity: 0; } }
 
     textarea {
-      width: 100%; min-height: 150px; margin-top: 12px; padding: 12px; border-radius: 14px;
+      width: 100%; min-height: 140px; margin-top: 12px; padding: 12px; border-radius: 14px;
       border: 1px solid var(--border); background: rgba(0,0,0,0.4); color: var(--ink); font-family: ui-monospace, monospace; font-size: 12px;
     }
 
-    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
-    .tier { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
-    .tier ul { margin-top: 10px; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tier {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .tier.featured { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.06); }
+    .tier-price { font-size: 24px; font-weight: 900; margin: 6px 0; }
+    .tier ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
-    .hist-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
-    .hist-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .hist-item small { display: block; color: var(--muted); margin-top: 4px; }
+    .hist-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+    .hist-item {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hist-item small { color: var(--muted); font-size: 12px; }
 
     .res-head { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
     .score-box { display: flex; align-items: center; gap: 14px; min-width: 240px; }
-    .score-num { font-size: 32px; font-weight: 900; }
+    .score-num { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; }
     .gauge { width: 140px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 5px 0; }
     .gauge > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.4s; }
 
-    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
     .f { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 15px; padding: 13px; }
     .f .v { font-size: 22px; font-weight: 800; margin: 4px 0; }
     .f small { color: var(--muted); font-size: 12px; }
     .meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 6px 0; }
     .meter > i { display: block; height: 100%; background: var(--accent); }
 
-    .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+    .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 14px; }
     .card.glass { padding: 14px; border-radius: 16px; }
-    .card.glass b { font-size: 22px; display: block; }
+    .card.glass b { font-size: 21px; display: block; font-variant-numeric: tabular-nums; }
     .card.glass span { font-size: 12px; color: var(--muted); }
 
     .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
     .map-grid label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .map-grid select { width: 100%; }
 
+    .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+    .chk {
+      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
+    }
+    .chk input { accent-color: var(--ok); }
+
     .dup-row-btn {
       width: 100%; justify-content: space-between; margin-top: 6px; padding: 9px 12px;
       background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3);
     }
 
-    .table-wrap { margin-top: 12px; overflow: auto; border-radius: 16px; border: 1px solid var(--border); max-height: 440px; }
+    .table-wrap { margin-top: 12px; overflow: auto; border-radius: 16px; border: 1px solid var(--border); max-height: 470px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
-    th { position: sticky; top: 0; background: #0b1120; color: var(--muted); font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+    th { position: sticky; top: 0; background: #0b1120; color: var(--muted); font-size: 12px; z-index: 2; }
     td.n { font-variant-numeric: tabular-nums; color: var(--muted); }
+    .cell-edit {
+      width: 100%; min-width: 125px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.34); color: var(--ink); font-size: 12px;
+    }
+    .cell-edit:focus { outline: none; border-color: var(--accent); }
+    .cell-edit.bad-input { border-color: rgba(251,113,133,0.75); color: var(--bad); font-weight: 700; }
     .miss { color: var(--muted); font-style: italic; }
-    .badv { color: var(--bad); font-weight: 700; }
     .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 1px 3px 1px 0; }
     .chip.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
     .chip.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
@@ -147,21 +181,25 @@
     .copy-btn { padding: 6px 10px; font-size: 11px; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.76); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { justify-content: center; opacity: 0.72; }
+    .tab-btn.active { opacity: 1; border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.16); }
+
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; border: 1px solid rgba(52,211,153,0.5); color: var(--ok);
+      background: #0f172a; border: 1px solid rgba(52,211,153,0.55); color: var(--ok);
       padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 120;
     }
-
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .topbar, .card:last-of-type, .row-controls, #actionsBar, .del-row-btn, .copy-btn { display: none !important; }
+      .topbar, .card:last-of-type, .row-controls, #actionsBar, .copy-btn, .danger { display: none !important; }
       .card { background: #fff; border: 1px solid #ccc; box-shadow: none; color: #000; }
+      .cell-edit { border: none; background: transparent; color: #000; padding: 0; }
     }
   </style>
 </head>
@@ -170,13 +208,14 @@
     <header class="topbar">
       <div class="brand" id="logoHome"><div class="logo">✓</div><span>LeadCheck</span></div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="clock-pill" id="kyivClock">Kyiv: --:--:--</span>
         <div class="nav-seg">
           <button type="button" data-lang="uk" class="active">UA</button>
           <button type="button" data-lang="en">EN</button>
           <button type="button" data-lang="ru">RU</button>
         </div>
-        <span class="plan-pill" id="planBadge">FREE • до 50 рядків</span>
-        <button type="button" class="primary" id="openPayBtn">💳 PRO • 199 грн</button>
+        <span class="plan-pill" id="planBadge">DEMO • тест</span>
+        <button type="button" class="primary" id="openPayBtn">💳 PRO / Промокод</button>
       </div>
     </header>
 
@@ -184,17 +223,24 @@
       <div class="badges">
         <span class="pill" id="badgePrivacy">Локально · Без завантаження</span>
         <span class="pill" id="badgeHygiene">Гігієна CSV</span>
+        <span class="pill">Demo-safe: без пробиву свого CSV</span>
       </div>
       <h1 id="heroTitle">Перевіряйте базу лідів до запуску</h1>
-      <p class="lead" id="heroLead">Завантажте CSV — LeadCheck знайде пропуски, биті контакти, одруківки в поштах, безкоштовні домени та дублікати з урахуванням ТОВ / ФОП.</p>
+      <p class="lead" id="heroLead">У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються через PRO або одноразовий промокод.</p>
+
+      <div class="client-bar">
+        <input class="inp" id="clientName" type="text" placeholder="Клієнт / проєкт (наприклад: ТОВ Альфа)" />
+        <input class="inp" id="clientNote" type="text" placeholder="Нотатка до бази (для видачі в @mihalich_22)" />
+        <input class="inp" id="costPerLead" type="number" min="1" max="5000" value="35" title="Вартість 1 ліда / дзвінка (грн)" placeholder="Ціна ліда, грн" />
+      </div>
 
       <div class="drop" id="drop">
-        <h3 id="dropTitle">Перетягніть CSV-файл сюди або оберіть його</h3>
-        <p id="dropSub">Потрібен рядок заголовків. Підтримка ком, крапок з комою та табуляції.</p>
+        <h3 id="dropTitle">Тестовий режим: перевірте демо-базу з редагуванням</h3>
+        <p id="dropSub">Щоб завантажити свій файл CSV або вставити текст — активуйте PRO або промокод.</p>
         <div class="actions" style="justify-content:center; margin-top:0;">
-          <label class="btn primary">📄 CSV <input type="file" id="file" accept=".csv,text/csv" hidden /></label>
-          <button type="button" id="sample">Тестові дані (UA)</button>
-          <button type="button" id="togglePaste">Вставити CSV текстом</button>
+          <button type="button" class="primary" id="sample">▶ Тестова база (UA)</button>
+          <label class="btn" id="fileLabel">🔒 Свій CSV (PRO) <input type="file" id="file" accept=".csv,text/csv" hidden /></label>
+          <button type="button" id="togglePaste">🔒 Вставити CSV (PRO)</button>
           <select id="presetIntro">
             <option value="ua">Пресет: Україна (+380)</option>
             <option value="us">Пресет: США / Пн. Америка</option>
@@ -212,28 +258,49 @@
       </div>
 
       <div class="err hidden" id="error"></div>
-      <p class="note" id="heroNote">Перевірка форматів і дублів відбувається локально у браузері. Домени, телефони та скриньки не пінгуються.</p>
+      <p class="note" id="heroNote">Перевірка форматів, ролевих пошт, розбіжності домен/сайт та дублів відбувається локально у браузері.</p>
 
       <div class="tiers">
-        <div class="tier"><h3 id="t1Name">Старт</h3><ul id="t1List"></ul></div>
-        <div class="tier"><h3 id="t2Name">Pro</h3><ul id="t2List"></ul></div>
-        <div class="tier"><h3 id="t3Name">Команда</h3><ul id="t3List"></ul></div>
+        <div class="tier">
+          <div>
+            <h3 id="t1Name">1 година</h3>
+            <div class="tier-price">99 грн</div>
+            <ul id="t1List"></ul>
+          </div>
+          <button type="button" class="open-pay-tier">Обрати 1 год</button>
+        </div>
+        <div class="tier featured">
+          <div>
+            <h3 id="t2Name">24 години</h3>
+            <div class="tier-price">199 грн</div>
+            <ul id="t2List"></ul>
+          </div>
+          <button type="button" class="primary open-pay-tier">Обрати 24 год</button>
+        </div>
+        <div class="tier">
+          <div>
+            <h3 id="t3Name">Навсегда (Lifetime)</h3>
+            <div class="tier-price">599 грн</div>
+            <ul id="t3List"></ul>
+          </div>
+          <button type="button" class="open-pay-tier">Обрати Lifetime</button>
+        </div>
       </div>
 
       <div id="historyBox" class="hidden" style="margin-top:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 id="histTitle" style="font-size:15px;">Останні перевірки (локально)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3 id="histTitle" style="font-size:15px;">Історія перевірок (локально)</h3>
           <button type="button" id="clearHistory" class="copy-btn">Очистити історію</button>
         </div>
         <div class="hist-list" id="historyList"></div>
       </div>
     </section>
-
     <section class="card hidden" id="results">
       <div class="res-head">
         <div>
           <h2 id="resTitle" style="font-size:22px;">Результати аудиту</h2>
           <div class="note" id="meta"></div>
+          <div class="note" id="clientSummary" style="margin-top:4px;"></div>
         </div>
         <div class="score-box">
           <div class="score-num" id="scoreNum">0%</div>
@@ -252,6 +319,7 @@
         <button type="button" id="downloadDups">🔒 Дублікати (CSV)</button>
         <button type="button" id="copySummary">Копіювати підсумок</button>
         <button type="button" id="printReport">🔒 Друк / PDF</button>
+        <button type="button" class="danger" id="cleanTrashBtn">🧹 Видалити сміття / дублі</button>
         <button type="button" id="reset">Інший файл</button>
         <select id="presetResults">
           <option value="ua">Пресет: Україна (+380)</option>
@@ -262,6 +330,21 @@
 
       <div class="fields" id="fields"></div>
       <div class="sum" id="sum"></div>
+
+      <div class="card glass" style="margin-top:14px;">
+        <h3 style="font-size:16px;">До / Після та калькулятор економії бюджету</h3>
+        <div class="sum" id="savingsStats"></div>
+      </div>
+
+      <div class="card glass" style="margin-top:14px;">
+        <h3 style="font-size:16px;">PRO-чек-лист відправника (MX / SPF / DMARC / Catch-all)</h3>
+        <div class="checklist">
+          <label class="chk"><input type="checkbox" id="chkMx" /> MX-записи домену підтверджені</label>
+          <label class="chk"><input type="checkbox" id="chkSpf" /> SPF налаштовано (включено відправника)</label>
+          <label class="chk"><input type="checkbox" id="chkDmarc" /> DMARC увімкнено (хоча б p=none)</label>
+          <label class="chk"><input type="checkbox" id="chkCatchAll" /> Перевірено catch-all / bounce-ризик</label>
+        </div>
+      </div>
 
       <div class="card glass" style="margin-top:14px;">
         <h3 id="dupTitle" style="font-size:16px;">Пошук дублікатів</h3>
@@ -276,7 +359,7 @@
       </div>
 
       <div class="row-controls">
-        <input id="q" type="search" style="flex:1; min-width:220px; padding:9px 13px; border-radius:12px; border:1px solid var(--border); background:rgba(0,0,0,0.35); color:var(--ink);" />
+        <input id="q" type="search" class="inp" style="flex:1; min-width:220px;" />
         <select id="flt"></select>
         <span class="note" id="count" style="margin:0;"></span>
         <span class="note" id="cap" style="margin:0;"></span>
@@ -292,52 +375,72 @@
     </section>
 
     <section class="card">
-      <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO — 199 грн (Monobank)</h2>
-      <p class="note" style="margin-top:0;">Перекажіть 199 грн та надішліть скріншот чека в Telegram <strong>@mihalich_22</strong>. Експорт Excel (.xlsx), CSV та PDF відкривається після перевірки оплати.</p>
+      <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO (Monobank) або активація промокоду</h2>
+      <p class="note" style="margin-top:0;">Тарифи: <strong>1 год — 99 грн</strong>, <strong>24 год — 199 грн</strong>, <strong>Lifetime — 599 грн</strong>. Перекажіть кошти та надішліть чек у Telegram <strong>@mihalich_22</strong>.</p>
       <div class="pay-grid" id="payGridMain"></div>
       <div class="actions">
         <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
+        <button type="button" id="openPromoTabBtn">🎟 Ввести промокод</button>
       </div>
     </section>
   </div>
 
   <div class="modal-backdrop" id="payModal">
     <div class="card modal">
-      <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO — 199 грн</h2>
-      <p class="note" style="margin-top:0;">Скопіюйте реквізити Monobank і надішліть чек у Telegram <strong>@mihalich_22</strong>. Кнопки саморозблокування немає.</p>
-      <div class="pay-grid" id="payGridModal" style="grid-template-columns:1fr;"></div>
-      <div class="actions">
-        <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
-        <button type="button" id="closePayBtn">Закрити</button>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabPay">💳 Оплата (Monobank)</button>
+        <button type="button" class="tab-btn" id="tabPromo">🎟 Промокод</button>
+      </div>
+
+      <div id="panePay">
+        <h2 style="font-size:19px; margin-bottom:6px;">Реквізити для оплати PRO</h2>
+        <p class="note" style="margin-top:0;">1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн. Після оплати надішліть чек <strong>@mihalich_22</strong>.</p>
+        <div class="pay-grid" id="payGridModal" style="grid-template-columns:1fr;"></div>
+        <div class="actions">
+          <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
+          <button type="button" id="closePayBtn">Закрити</button>
+        </div>
+      </div>
+
+      <div id="panePromo" class="hidden">
+        <h2 style="font-size:19px; margin-bottom:6px;">Активація промокоду</h2>
+        <p class="note" style="margin-top:0;">Кожен промокод одноразовий і прив'язується до пристрою. Строк дії рахується за часом України (Europe/Kyiv).</p>
+        <input class="inp" type="text" id="promoInput" placeholder="Наприклад: LC-DAY-82KQ або Maksonia222" autocomplete="off" style="margin-top:10px;" />
+        <div class="err" id="promoErr" style="min-height:18px;"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="applyPromoBtn">Активувати</button>
+          <button type="button" id="closePromoBtn">Закрити</button>
+        </div>
       </div>
     </div>
   </div>
 <script>
 (function(){
 "use strict";
+
 var I18N={
   uk:{
     lang:"uk",
     badgePrivacy:"Локально · Без завантаження",
     badgeHygiene:"Гігієна CSV",
     heroTitle:"Перевіряйте базу лідів до запуску",
-    heroLead:"Завантажте CSV — LeadCheck знайде пропуски, биті контакти, одруківки в поштах, безкоштовні домени та дублікати з урахуванням ТОВ / ФОП.",
-    dropTitle:"Перетягніть CSV-файл сюди або оберіть його",
-    dropSub:"Потрібен рядок заголовків. Підтримка ком, крапок з комою та табуляції.",
-    sample:"Тестові дані (UA)",
-    togglePaste:"Вставити CSV текстом",
+    heroLead:"У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються через PRO або одноразовий промокод.",
+    dropTitle:"Тестовий режим: перевірте демо-базу з редагуванням",
+    dropSub:"Щоб завантажити свій файл CSV або вставити текст — активуйте PRO або промокод.",
+    sample:"▶ Тестова база (UA)",
+    togglePaste:"🔒 Вставити CSV (PRO)",
     runPaste:"Перевірити вставлений CSV",
     closePaste:"Закрити",
     pasteEmpty:"Спочатку вставте CSV із рядком заголовків.",
     presetUA:"Пресет: Україна (+380)",
     presetUS:"Пресет: США / Пн. Америка",
     presetIntl:"Пресет: Міжнародний",
-    heroNote:"Перевірка форматів і дублів відбувається локально у браузері. Домени, телефони та скриньки не пінгуються.",
-    t1Name:"Старт",t2Name:"Pro",t3Name:"Команда",
-    t1:["Аудит CSV у браузері","Пошук дублікатів","Перегляд до 50 рядків"],
-    t2:["CSV дублікатів та чистих","Звіт на друк / PDF","Експорт Excel (.xlsx)"],
-    t3:["Усі колонки в експорті","Нормалізація ТОВ / ФОП","Видача через @mihalich_22"],
-    histTitle:"Останні перевірки (локально)",clearHistory:"Очистити історію",
+    heroNote:"Перевірка форматів, ролевих пошт, розбіжності домен/сайт та дублів відбувається локально у браузері.",
+    t1Name:"1 година",t2Name:"24 години",t3Name:"Навсегда (Lifetime)",
+    t1:["Повний аудит свого CSV","Експорт .xlsx / CSV / PDF","Редагування та чистка сміття"],
+    t2:["Найпопулярніший для баз","Усі вивантаження та дублі","Калькулятор економії"],
+    t3:["Безлімітний доступ","Історія та профілі клієнтів","Пріоритетна видача @mihalich_22"],
+    histTitle:"Історія перевірок (локально)",clearHistory:"Очистити історію",
     resTitle:"Результати аудиту",downloadExcel:"Експорт Excel (.xlsx)",download:"Звіт (CSV)",downloadClean:"Чиста база (CSV)",
     downloadDups:"Дублікати (CSV)",copySummary:"Копіювати підсумок",copied:"Скопійовано!",printReport:"Друк / PDF",reset:"Інший файл",
     scoreSub:"Частка заповнених комірок",scoreLbl:["Відмінна повнота","Добра повнота","Потрібне доопрацювання","Переважно не заповнено"],noCols:"Немає збігів колонок",
@@ -352,7 +455,8 @@ var I18N={
     fields:{company:"Компанія",website:"Сайт",phone:"Телефон",email:"Пошта"},
     status:{Complete:"Готово","Needs review":"Перевірити",Incomplete:"Неповна"},
     missingCell:"Пусто",unmappedCell:"Не задано",noneIssue:"Немає",
-    freeEmail:"Безкоштовна/тимчасова пошта",typoPrefix:"Одруківка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": невірний формат",
+    freeEmail:"Безкоштовна/тимчасова пошта",roleEmail:"Рольова пошта",domainMismatch:"Розбіжність домен/сайт",
+    typoPrefix:"Одруківка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": невірний формат",
     filteredByDup:"Фільтр за дублем: ",tooManyRows:"Перевищено ліміт 50 000 рядків.",cooldownMsg:"Зачекайте мить перед наступною перевіркою."
   },
   en:{
@@ -360,22 +464,22 @@ var I18N={
     badgePrivacy:"Client-side · Zero upload",
     badgeHygiene:"CSV Hygiene",
     heroTitle:"Check your lead list before you use it",
-    heroLead:"Upload a CSV and LeadCheck detects missing fields, malformed contacts, email typos, free/disposable emails and cross-row duplicates.",
-    dropTitle:"Drop a CSV file here, or select one",
-    dropSub:"Needs a header row. Works with commas, semicolons or tabs.",
-    sample:"Sample data (UA)",
-    togglePaste:"Paste CSV text",
+    heroLead:"Public mode runs only the sample dataset with live editing. Custom CSV upload and exports (.xlsx / CSV / PDF) require PRO or a one-time promo code.",
+    dropTitle:"Demo mode: test the sample list with editing",
+    dropSub:"Activate PRO or a promo code to upload your own CSV or paste text.",
+    sample:"▶ Sample data (UA)",
+    togglePaste:"🔒 Paste CSV (PRO)",
     runPaste:"Audit pasted CSV",
     closePaste:"Cancel",
     pasteEmpty:"Paste CSV data with a header row first.",
     presetUA:"Preset: Ukraine (+380)",
     presetUS:"Preset: US / North America",
     presetIntl:"Preset: International",
-    heroNote:"LeadCheck tests format and duplicates locally in your browser. It does not ping domains, phones or mailboxes.",
-    t1Name:"Starter",t2Name:"Pro",t3Name:"Team",
-    t1:["Browser CSV audit","Duplicate detection","Preview up to 50 rows"],
-    t2:["Duplicates & clean CSV","Client PDF/Print report","Excel (.xlsx) export"],
-    t3:["All source columns kept","Entity normalization","Delivery via @mihalich_22"],
+    heroNote:"Format checks, role mailboxes, domain mismatch and duplicates run locally in your browser.",
+    t1Name:"1 Hour",t2Name:"24 Hours",t3Name:"Lifetime",
+    t1:["Full custom CSV audit",".xlsx / CSV / PDF export","Live editing & cleanup"],
+    t2:["Most popular for lists","Clean & duplicate exports","Budget savings calculator"],
+    t3:["Permanent access","History & client notes","Priority via @mihalich_22"],
     histTitle:"Recent audits (local)",clearHistory:"Clear history",
     resTitle:"Audit results",downloadExcel:"Export Excel (.xlsx)",download:"Download report (CSV)",downloadClean:"Download clean CSV",
     downloadDups:"Download duplicates CSV",copySummary:"Copy summary",copied:"Copied!",printReport:"Print report",reset:"Check another file",
@@ -383,7 +487,7 @@ var I18N={
     notMapped:"Column not mapped",missStat:"missing",invStat:"invalid format",
     sumLabels:["Complete rows","Rows to review","Incomplete rows","Cells to fix"],
     dupTitle:"Duplicate Detection",dupGroups:"duplicate groups",noDups:"No duplicates found.",rowsLbl:"Rows: ",
-    mapTitle:"Column mapping & rules",mapNote:"Columns are matched by header name. Adjust any column if auto-detection needs refinement.",
+    mapTitle:"Column mapping & rules",mapNote:"Columns are matched by header name. Adjust any column manually if needed.",
     searchPh:"Search company, website, phone or email",
     flt:["All rows","Rows with issues","Duplicates only","Missing values","Invalid format","Complete rows"],
     th:["#","Company","Website","Phone","Email","Issues","Filled","Status"],
@@ -391,7 +495,8 @@ var I18N={
     fields:{company:"Company name",website:"Website",phone:"Phone",email:"Email"},
     status:{Complete:"Complete","Needs review":"Needs review",Incomplete:"Incomplete"},
     missingCell:"Missing",unmappedCell:"Not mapped",noneIssue:"None",
-    freeEmail:"Free/disposable email",typoPrefix:"Typo? ",dupPrefix:"Dup: ",missingIssue:": missing",invalidIssue:": invalid format",
+    freeEmail:"Free/disposable email",roleEmail:"Role mailbox",domainMismatch:"Domain/site mismatch",
+    typoPrefix:"Typo? ",dupPrefix:"Dup: ",missingIssue:": missing",invalidIssue:": invalid format",
     filteredByDup:"Filtered by duplicate: ",tooManyRows:"CSV exceeds 50,000 rows limit.",cooldownMsg:"Please wait a moment before another audit."
   },
   ru:{
@@ -399,30 +504,30 @@ var I18N={
     badgePrivacy:"В браузере · Без загрузки",
     badgeHygiene:"Гигиена CSV",
     heroTitle:"Проверяйте базу лидов до запуска",
-    heroLead:"Загрузите CSV — LeadCheck найдёт пропуски, битые контакты, опечатки в почтах, бесплатные домены и дубликаты с учётом ТОВ / ФОП.",
-    dropTitle:"Перетащите CSV-файл сюда или выберите его",
-    dropSub:"Нужна строка заголовков. Поддержка запятых, точек с запятой и табуляции.",
-    sample:"Тестовые данные (UA)",
-    togglePaste:"Вставить CSV текстом",
+    heroLead:"В открытом доступе работает только тестовая база с редактированием строк. Загрузка своего CSV и экспорт (.xlsx / CSV / PDF) открываются через PRO или промокод.",
+    dropTitle:"Тестовый режим: проверьте демо-базу с редактированием",
+    dropSub:"Чтобы загрузить свой CSV или вставить текст — активируйте PRO или промокод.",
+    sample:"▶ Тестовая база (UA)",
+    togglePaste:"🔒 Вставить CSV (PRO)",
     runPaste:"Проверить вставленный CSV",
     closePaste:"Закрыть",
     pasteEmpty:"Сначала вставьте CSV со строкой заголовков.",
     presetUA:"Пресет: Украина (+380)",
     presetUS:"Пресет: США / Сев. Америка",
     presetIntl:"Пресет: Международный",
-    heroNote:"Проверка форматов и дублей выполняется локально в браузере. Домены, телефоны и ящики не пингуются.",
-    t1Name:"Старт",t2Name:"Pro",t3Name:"Команда",
-    t1:["Аудит CSV в браузере","Поиск дубликатов","Просмотр до 50 строк"],
-    t2:["CSV дублей и чистой базы","Отчёт на печать / PDF","Экспорт Excel (.xlsx)"],
-    t3:["Все колонки в экспорте","Нормализация ТОВ / ФОП","Выдача через @mihalich_22"],
-    histTitle:"Недавние проверки (локально)",clearHistory:"Очистить историю",
-    resTitle:"Результаты аудита",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Отчёт (CSV)",downloadClean:"Чистая база (CSV)",
+    heroNote:"Проверка форматов, ролевых ящиков, расхождения домен/сайт и дублей выполняется локально.",
+    t1Name:"1 час",t2Name:"24 часа",t3Name:"Навсегда (Lifetime)",
+    t1:["Полный аудит своего CSV","Экспорт .xlsx / CSV / PDF","Редактирование и чистка"],
+    t2:["Оптимально под базу","Чистые и дубли CSV","Калькулятор экономии"],
+    t3:["Пожизненный доступ","История и клиенты","Выдача через @mihalich_22"],
+    histTitle:"История проверок (локально)",clearHistory:"Очистить историю",
+    resTitle:"Результаты аудиту",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Отчёт (CSV)",downloadClean:"Чистая база (CSV)",
     downloadDups:"Дубликаты (CSV)",copySummary:"Копировать сводку",copied:"Скопировано!",printReport:"Печать / PDF",reset:"Другой файл",
     scoreSub:"Доля заполненных ячеек",scoreLbl:["Отличная полнота","Хорошая полнота","Нужна доработка","В основном не заполнено"],noCols:"Нет совпадающих колонок",
     notMapped:"Колонка не сопоставлена",missStat:"пропущено",invStat:"неверный формат",
     sumLabels:["Полные строки","На проверку","Неполные строки","Ячеек к исправлению"],
     dupTitle:"Поиск дубликатов",dupGroups:"групп дублей",noDups:"Дубликаты не найдены.",rowsLbl:"Строки: ",
-    mapTitle:"Сопоставление колонок и правила",mapNote:"Колонки определяются по заголовкам. Измените выбор при необходимости.",
+    mapTitle:"Сопоставление колонок и правила",mapNote:"Колонки определяются по заголовкам. При необходимости измените выбор.",
     searchPh:"Поиск по компании, сайту, телефону или email",
     flt:["Все строки","С проблемами","Только дубликаты","Пропуски","Неверный формат","Полные строки"],
     th:["#","Компания","Сайт","Телефон","Email","Проблемы","Заполнено","Статус"],
@@ -430,7 +535,8 @@ var I18N={
     fields:{company:"Компания",website:"Сайт",phone:"Телефон",email:"Email"},
     status:{Complete:"Готово","Needs review":"Проверить",Incomplete:"Неполная"},
     missingCell:"Пусто",unmappedCell:"Не задано",noneIssue:"Нет",
-    freeEmail:"Бесплатная/одноразовая почта",typoPrefix:"Опечатка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": неверный формат",
+    freeEmail:"Бесплатная/одноразовая почта",roleEmail:"Ролевой ящик",domainMismatch:"Расхождение домен/сайт",
+    typoPrefix:"Опечатка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": неверный формат",
     filteredByDup:"Фильтр по дублю: ",tooManyRows:"Превышен лимит 50 000 строк.",cooldownMsg:"Подождите секунду перед следующей проверкой."
   }
 };
@@ -448,6 +554,7 @@ var FREE_DOMAINS={
   "mail.ru":1,"yandex.ru":1,"gmx.com":1,"zoho.com":1,"qq.com":1,"163.com":1,
   "tempmail.com":1,"guerrillamail.com":1,"10minutemail.com":1,"mailinator.com":1,"yopmail.com":1
 };
+var ROLE_PREFIXES=/^(info|sales|support|admin|noreply|no-reply|office|hello|contact|billing|hr|marketing)@/i;
 var DOMAIN_TYPOS={
   "gmial.com":"gmail.com","gamil.com":"gmail.com","gmai.com":"gmail.com","gmail.co":"gmail.com",
   "ukr.ne":"ukr.net","urk.net":"ukr.net","i.u":"i.ua","meta.u":"meta.ua",
@@ -456,12 +563,15 @@ var DOMAIN_TYPOS={
   "iclod.com":"icloud.com","icloud.co":"icloud.com","mail.r":"mail.ru","yandex.r":"yandex.ru"
 };
 
-var PRO_PRICE_UAH=199;
-var FREE_ROW_LIMIT=50;
 var TELEGRAM_HANDLE="mihalich_22";
+var PRO_SESSION_KEY="leadcheck_pro_session_v2";
 var PRO_UNLOCK_KEY="leadcheck_admin_pro_preview_v1";
+var USED_PROMOS_KEY="leadcheck_used_promos_v2";
+var DEVICE_ID_KEY="leadcheck_device_fp_v1";
+var HISTORY_KEY="leadcheck_history_ua_v2";
+
 var PAYMENT_DETAILS=[
-  {label:"Сума до сплати",value:PRO_PRICE_UAH+" грн"},
+  {label:"Тарифи",value:"1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн"},
   {label:"Картка Monobank",value:"4441114461683714"},
   {label:"Отримувач",value:"Магденко Михайло Андрійович"},
   {label:"IBAN",value:"UA023220010000026207361168832"},
@@ -469,23 +579,86 @@ var PAYMENT_DETAILS=[
   {label:"Призначення платежу",value:"Поповнення рахунку"}
 ];
 
-var HISTORY_KEY="leadcheck_history_ua_v1";
+// Одноразові промокоди (durationMs: null = назавжди)
+var PROMO_CATALOG={
+  "MAKSONIA222":null,
+  "MAKS0NIA333":24*3600*1000,
+  "MAKSONIA765":3600*1000,
+
+  "LC-LIFETIME-8K2P":null,"LC-LIFETIME-5M9X":null,"LC-LIFETIME-3R7T":null,"LC-LIFETIME-6B4N":null,"LC-LIFETIME-9Q1W":null,
+  "LC-LIFETIME-2F8Z":null,"LC-LIFETIME-7H5C":null,"LC-LIFETIME-4V3J":null,"LC-LIFETIME-1X6D":null,"LC-LIFETIME-0P9A":null,
+
+  "LC-DAY-82KQ":24*3600*1000,"LC-DAY-39MX":24*3600*1000,"LC-DAY-71PR":24*3600*1000,"LC-DAY-54TN":24*3600*1000,"LC-DAY-96VB":24*3600*1000,
+  "LC-DAY-23JW":24*3600*1000,"LC-DAY-68XZ":24*3600*1000,"LC-DAY-15HF":24*3600*1000,"LC-DAY-47QC":24*3600*1000,"LC-DAY-90LA":24*3600*1000,
+
+  "LC-HOUR-7K92":3600*1000,"LC-HOUR-3M81":3600*1000,"LC-HOUR-9P42":3600*1000,"LC-HOUR-5X73":3600*1000,"LC-HOUR-2R64":3600*1000,
+  "LC-HOUR-8N15":3600*1000,"LC-HOUR-4T96":3600*1000,"LC-HOUR-6B28":3600*1000,"LC-HOUR-1F57":3600*1000,"LC-HOUR-0D39":3600*1000
+};
+
 var MAX_ROWS_SHOWN=500,MAX_ROWS_TOTAL=50000,MAX_COLS=120,MAX_BYTES=25*1024*1024,COOLDOWN_MS=350;
-var state={name:"",headers:[],rows:[],totalSourceRows:0,map:{},res:[],mapped:[],preset:"ua",lang:"uk",dupRows:{},lastDups:{company:[],email:[],phone:[],website:[]},lastSummaryText:"",lastLoadAt:0,scoreAnimId:0};
+var state={
+  name:"",headers:[],rows:[],initialCount:0,map:{},res:[],mapped:[],
+  preset:"ua",lang:"uk",dupRows:{},lastDups:{company:[],email:[],phone:[],website:[]},
+  lastSummaryText:"",lastLoadAt:0,scoreAnimId:0,isDemo:true
+};
 var $=function(id){return document.getElementById(id)};
 var T=function(){return I18N[state.lang]||I18N.uk};
 
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function sanitizeName(name){
-  return String(name||"leads.csv").replace(/[^\w.\- ()\u0400-\u04FF\u4E00-\u9FFF]/g,"_").slice(0,120)||"leads.csv";
-}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sanitizeName(name){return String(name||"leads.csv").replace(/[^\w.\- ()\u0400-\u04FF\u4E00-\u9FFF]/g,"_").slice(0,120)||"leads.csv"}
 function toast(msg){
-  var el=document.createElement("div");
-  el.className="toast";
-  el.textContent=msg;
-  document.body.appendChild(el);
-  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},2200);
+  var el=document.createElement("div");el.className="toast";el.textContent=msg;
+  document.body.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},2300);
 }
+
+// Реальний час України (Europe/Kyiv)
+function nowKyivMs(){
+  try{
+    var fmt=new Intl.DateTimeFormat("en-CA",{
+      timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
+    });
+    var parts=fmt.formatToParts(new Date());
+    var map={};parts.forEach(function(p){map[p.type]=p.value;});
+    var iso=map.year+"-"+map.month+"-"+map.day+"T"+map.hour+":"+map.minute+":"+map.second+"Z";
+    var d=new Date(iso);
+    var tzParts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Kyiv",timeZoneName:"shortOffset"}).formatToParts(new Date());
+    var offStr=(tzParts.find(function(x){return x.type==="timeZoneName";})||{}).value||"GMT+2";
+    var m=offStr.match(/GMT([+-]\d+)(?::(\d+))?/i);
+    var offsetMin=m?(parseInt(m[1],10)*60+(m[2]?parseInt(m[2],10):0)):120;
+    return d.getTime()-offsetMin*60000;
+  }catch(e){return Date.now();}
+}
+function formatKyivClock(){
+  try{
+    return "Kyiv: "+new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+  }catch(e){return "Kyiv: --:--:--";}
+}
+
+// Відбиток пристрою (для прив'язки використаних промокодів у браузері)
+function getDeviceFingerprint(){
+  try{
+    var saved=localStorage.getItem(DEVICE_ID_KEY);
+    if(saved)return saved;
+    var raw=[navigator.userAgent,navigator.language,screen.width+"x"+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");
+    var h=0x811c9dc5;
+    for(var i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,0x01000193);}
+    var fp="dev_"+(h>>>0).toString(36);
+    localStorage.setItem(DEVICE_ID_KEY,fp);
+    return fp;
+  }catch(e){return "dev_local";}
+}
+function loadUsedPromos(){
+  try{return JSON.parse(localStorage.getItem(USED_PROMOS_KEY)||"{}");}catch(e){return {};}
+}
+function saveUsedPromo(code){
+  try{
+    var u=loadUsedPromos();
+    u[code]={device:getDeviceFingerprint(),usedAt:nowKyivMs()};
+    localStorage.setItem(USED_PROMOS_KEY,JSON.stringify(u));
+  }catch(e){}
+}
+
 function syncAdminFlagFromUrl(){
   try{
     var p=new URLSearchParams(window.location.search);
@@ -493,30 +666,98 @@ function syncAdminFlagFromUrl(){
     else if(p.get("pro_unlock")==="0")localStorage.removeItem(PRO_UNLOCK_KEY);
   }catch(e){}
 }
-function isProUnlocked(){
-  try{return localStorage.getItem(PRO_UNLOCK_KEY)==="1";}catch(e){return false;}
+function getProSession(){
+  try{
+    if(localStorage.getItem(PRO_UNLOCK_KEY)==="1")return{lifetime:true,admin:true,code:"ADMIN"};
+    var raw=JSON.parse(localStorage.getItem(PRO_SESSION_KEY)||"null");
+    if(!raw)return null;
+    if(raw.lifetime)return raw;
+    if(raw.expiresAt&&nowKyivMs()<raw.expiresAt)return raw;
+    localStorage.removeItem(PRO_SESSION_KEY);
+    return null;
+  }catch(e){return null;}
+}
+function isPro(){return Boolean(getProSession());}
+function formatRemain(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  return h+"г "+String(m).padStart(2,"0")+"хв "+String(sec).padStart(2,"0")+"с";
 }
 function refreshPlanUI(){
-  var pro=isProUnlocked();
+  var sess=getProSession();
   var badge=$("planBadge"),btn=$("openPayBtn");
-  if(badge){
-    badge.textContent=pro?"PRO • режим перевірки (адмін)":"FREE • до "+FREE_ROW_LIMIT+" рядків";
-    badge.classList.toggle("pro",pro);
+  if(sess){
+    badge.textContent=sess.lifetime?"PRO • Назавжди":"PRO • "+formatRemain(sess.expiresAt-nowKyivMs());
+    badge.classList.add("pro");
+    btn.textContent="✓ PRO активний";
+    $("fileLabel").innerHTML='📄 Свій CSV <input type="file" id="file" accept=".csv,text/csv" hidden />';
+    $("togglePaste").textContent="Вставити CSV текстом";
+    var p="";
+    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){
+      if($(id))$(id).textContent=p+T()[id==="downloadExcel"?"downloadExcel":id==="download"?"download":id==="downloadClean"?"downloadClean":id==="downloadDups"?"downloadDups":"printReport"];
+    });
+  }else{
+    badge.textContent="DEMO • лише тест";
+    badge.classList.remove("pro");
+    btn.textContent="💳 PRO / Промокод";
+    $("fileLabel").innerHTML='🔒 Свій CSV (PRO) <input type="file" id="file" accept=".csv,text/csv" hidden />';
+    $("togglePaste").textContent="🔒 Вставити CSV (PRO)";
+    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){
+      var key=id==="downloadExcel"?"downloadExcel":id==="download"?"download":id==="downloadClean"?"downloadClean":id==="downloadDups"?"downloadDups":"printReport";
+      if($(id))$(id).textContent="🔒 "+T()[key];
+    });
   }
-  if(btn)btn.textContent=pro?"✓ PRO активний":"💳 PRO • "+PRO_PRICE_UAH+" грн";
-  var prefix=pro?"":"🔒 ";
-  if($("downloadExcel"))$("downloadExcel").textContent=prefix+T().downloadExcel;
-  if($("download"))$("download").textContent=prefix+T().download;
-  if($("downloadClean"))$("downloadClean").textContent=prefix+T().downloadClean;
-  if($("downloadDups"))$("downloadDups").textContent=prefix+T().downloadDups;
-  if($("printReport"))$("printReport").textContent=prefix+T().printReport;
+  bindFileInput();
+}
+function bindFileInput(){
+  var f=$("file");
+  if(!f||f._bound)return;
+  f._bound=true;
+  f.addEventListener("change",function(e){
+    if(!requireProOrPay()){e.target.value="";return;}
+    readFile(e.target.files[0]);e.target.value="";
+  });
 }
 function requireProOrPay(){
-  if(isProUnlocked())return true;
-  if($("payModal"))$("payModal").classList.add("open");
-  toast("Оплатіть "+PRO_PRICE_UAH+" грн та надішліть чек @"+TELEGRAM_HANDLE);
+  if(isPro())return true;
+  openModal("pay");
+  toast("Потрібен PRO або промокод (@"+TELEGRAM_HANDLE+")");
   return false;
 }
+
+function openModal(tab){
+  $("payModal").classList.add("open");
+  var isPay=tab!=="promo";
+  $("tabPay").classList.toggle("active",isPay);
+  $("tabPromo").classList.toggle("active",!isPay);
+  $("panePay").classList.toggle("hidden",!isPay);
+  $("panePromo").classList.toggle("hidden",isPay);
+  $("promoErr").textContent="";
+  if(!isPay)$("promoInput").focus();
+}
+function closeModal(){$("payModal").classList.remove("open");}
+
+function applyPromo(){
+  var code=String($("promoInput").value||"").trim().toUpperCase();
+  if(!code){$("promoErr").textContent="Введіть промокод.";return;}
+  if(!Object.prototype.hasOwnProperty.call(PROMO_CATALOG,code)){
+    $("promoErr").textContent="Невірний промокод.";return;
+  }
+  var used=loadUsedPromos();
+  if(used[code]){
+    $("promoErr").textContent="Цей промокод уже використано (прив'язка до пристрою).";return;
+  }
+  var dur=PROMO_CATALOG[code];
+  var sess=dur===null?{lifetime:true,code:code,activatedAt:nowKyivMs()}:{lifetime:false,code:code,expiresAt:nowKyivMs()+dur,activatedAt:nowKyivMs()};
+  localStorage.setItem(PRO_SESSION_KEY,JSON.stringify(sess));
+  saveUsedPromo(code);
+  $("promoInput").value="";
+  $("promoErr").textContent="";
+  closeModal();
+  refreshPlanUI();
+  toast(dur===null?"PRO активовано назавжди!":"PRO активовано за часом України!");
+}
+
 function copyText(text){
   var done=function(){toast(T().copied);};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback);}else{fallback();}
@@ -529,8 +770,8 @@ function renderPaymentDetails(){
   var html=PAYMENT_DETAILS.map(function(item){
     return '<div class="pay-row"><div><div class="pay-label">'+esc(item.label)+'</div><div class="pay-val">'+esc(item.value)+'</div></div><button type="button" class="copy-btn" data-copy="'+esc(item.value)+'">Копіювати</button></div>';
   }).join("");
-  if($("payGridMain"))$("payGridMain").innerHTML=html;
-  if($("payGridModal"))$("payGridModal").innerHTML=html;
+  $("payGridMain").innerHTML=html;
+  $("payGridModal").innerHTML=html;
   Array.prototype.forEach.call(document.querySelectorAll(".copy-btn"),function(btn){
     if(!btn.hasAttribute("data-copy"))return;
     btn.addEventListener("click",function(){copyText(btn.getAttribute("data-copy")||"");});
@@ -539,21 +780,16 @@ function renderPaymentDetails(){
 
 function animateScore(target){
   cancelAnimationFrame(state.scoreAnimId);
-  var el=$("scoreNum"),bar=$("gaugeFill");
-  var start=parseInt(el.textContent,10)||0;
-  var t0=null,dur=450;
+  var el=$("scoreNum"),bar=$("gaugeFill"),start=parseInt(el.textContent,10)||0,t0=null,dur=400;
   bar.style.width=Math.max(0,Math.min(100,target))+"%";
-  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=target+"%";return;}
   function step(ts){
     if(!t0)t0=ts;
-    var p=Math.min(1,(ts-t0)/dur);
-    var ease=1-Math.pow(1-p,3);
+    var p=Math.min(1,(ts-t0)/dur),ease=1-Math.pow(1-p,3);
     el.textContent=Math.round(start+(target-start)*ease)+"%";
     if(p<1)state.scoreAnimId=requestAnimationFrame(step);
   }
   state.scoreAnimId=requestAnimationFrame(step);
 }
-
 function applyLang(){
   var t=T();
   document.documentElement.lang=t.lang;
@@ -595,9 +831,8 @@ function parseCSV(text){
   var d=detectDelim(text),rows=[],row=[],cell="",q=false,i,c;
   for(i=0;i<text.length;i++){
     c=text[i];
-    if(q){
-      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;
-    }else if(c==='"'&&cell===""){q=true;}
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"'&&cell===""){q=true;}
     else if(c===d){row.push(cell);cell="";}
     else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";rows.push(row);row=[];}
     else cell+=c;
@@ -608,16 +843,19 @@ function parseCSV(text){
 
 var MISSING=/^(n\/?a|na|none|null|nil|undefined|unknown|tbd|нема|відсутн|-+|\.+)$/i;
 function isMissing(v){return v===""||MISSING.test(v);}
-function getEmailDomain(v){var parts=String(v||"").toLowerCase().split("@");return parts.length===2?parts[1]:"";}
-function isFreeEmail(v){var dom=getEmailDomain(v);return !!(dom&&FREE_DOMAINS[dom]);}
-function getEmailTypoSuggestion(v){var dom=getEmailDomain(v);return dom&&DOMAIN_TYPOS[dom]?DOMAIN_TYPOS[dom]:"";}
+function getEmailDomain(v){var p=String(v||"").toLowerCase().split("@");return p.length===2?p[1]:"";}
+function extractSiteHost(v){
+  var s=String(v||"").trim();if(!s)return "";
+  try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s)?s:"https://"+s);return u.hostname.replace(/^www\./i,"").toLowerCase();}
+  catch(e){return s.replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0].toLowerCase();}
+}
 var CHECK={
   company:function(v){return v.length>=2&&/[A-Za-z0-9\u0400-\u04FF\u4E00-\u9FFF]/.test(v);},
   website:function(v){
     if(/\s/.test(v))return false;
     try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v);
       if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
-      var h=u.hostname;return /^([a-z0-9\u0400-\u04FF]([a-z0-9\u0400-\u04FF-]*[a-z0-9\u0400-\u04FF])?\.)+[a-z\u0400-\u04FF]{2,}$/i.test(h);
+      return /^([a-z0-9\u0400-\u04FF]([a-z0-9\u0400-\u04FF-]*[a-z0-9\u0400-\u04FF])?\.)+[a-z\u0400-\u04FF]{2,}$/i.test(u.hostname);
     }catch(e){return false;}
   },
   phone:function(v){
@@ -632,10 +870,9 @@ var CHECK={
   },
   email:function(v){
     if(v.length>254||/\s/.test(v)||/\.\./.test(v))return false;
-    return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v)&&v.split("@")[0].length<=64&&v[0]!=="."&&v.split("@")[0].slice(-1)!==".";
+    return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v);
   }
 };
-
 function normalizeCompany(v){
   return String(v||"").toLowerCase()
     .replace(/[«»"'’`]/g," ")
@@ -647,7 +884,6 @@ function normalizePhone(v){
   if(state.preset==="ua"&&/^0\d{9}$/.test(dg))return "38"+dg;
   return dg;
 }
-
 function autoMap(headers){
   var map={},used={};
   ["email","phone","website","company"].forEach(function(k){
@@ -674,39 +910,51 @@ function analyze(){
         st=CHECK[f.key](raw)?"ok":"invalid";
         if(st==="invalid")issues.push({t:lbl+t.invalidIssue,c:"bad"});
         else if(f.key==="email"){
-          var typo=getEmailTypoSuggestion(raw);
-          if(typo)issues.push({t:t.typoPrefix+typo,c:"warn"});
-          else if(isFreeEmail(raw))issues.push({t:t.freeEmail,c:"warn"});
+          var dom=getEmailDomain(raw);
+          if(DOMAIN_TYPOS[dom])issues.push({t:t.typoPrefix+DOMAIN_TYPOS[dom],c:"warn"});
+          else if(FREE_DOMAINS[dom])issues.push({t:t.freeEmail,c:"warn"});
+          else if(ROLE_PREFIXES.test(raw))issues.push({t:t.roleEmail,c:"warn"});
         }
       }
       if(st!=="ok")problems++;
       cells[f.key]={raw:raw,st:st};
     });
-    return{n:i+1,rawRow:r,cells:cells,filled:filled,problems:problems,issues:issues,
+    var siteHost=extractSiteHost(cells.website.raw);
+    var mailDom=getEmailDomain(cells.email.raw);
+    if(siteHost&&mailDom&&!FREE_DOMAINS[mailDom]&&siteHost!==mailDom){
+      issues.push({t:t.domainMismatch,c:"warn"});
+    }
+    return{
+      n:i+1,rawRow:r,cells:cells,filled:filled,problems:problems,issues:issues,
       pct:mapped.length?Math.round(filled/mapped.length*100):0,
-      status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"};
+      status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"
+    };
   });
 }
 
-function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return[];}}
-function saveHistory(entry){
-  try{
-    var list=loadHistory().filter(function(x){return x.name!==entry.name||x.ts!==entry.ts;});
-    list.unshift(entry);
-    localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,5)));
-    renderHistory();
-  }catch(e){}
-}
-function renderHistory(){
-  var t=T(),list=loadHistory(),box=$("historyBox"),wrap=$("historyList");
-  if(!list.length){box.classList.add("hidden");return;}
-  box.classList.remove("hidden");
-  wrap.innerHTML=list.map(function(x){
-    return '<div class="hist-item"><b>'+esc(x.name)+'</b><small>'+x.score+'% · '+x.rows+' '+esc(t.rowsWord)+' · '+x.dups+' '+esc(t.dupGroups)+'</small></div>';
-  }).join("");
+function computeDuplicates(){
+  var keys=["company","email","phone","website"],results={},dupRows={};
+  keys.forEach(function(key){
+    var groups={};
+    state.res.forEach(function(r){
+      var cell=r.cells[key];if(!cell||!cell.raw)return;
+      var value=cell.raw.trim().toLowerCase();
+      if(key==="company")value=normalizeCompany(value);
+      if(key==="phone")value=normalizePhone(value);
+      if(key==="website")value=extractSiteHost(value);
+      if(!value)return;
+      if(!groups[value])groups[value]=[];
+      groups[value].push(r.n);
+    });
+    results[key]=Object.keys(groups).filter(function(v){return groups[v].length>1;}).map(function(v){
+      groups[v].forEach(function(rowNum){if(!dupRows[rowNum])dupRows[rowNum]=[];dupRows[rowNum].push(key);});
+      return{value:v,rows:groups[v]};
+    });
+  });
+  state.dupRows=dupRows;
+  return results;
 }
 
-function scoreLabel(p){var l=T().scoreLbl;return p>=90?l[0]:p>=75?l[1]:p>=50?l[2]:l[3];}
 function render(){
   var t=T();
   analyze();
@@ -715,8 +963,11 @@ function render(){
   var res=state.res,mapped=state.mapped,total=res.length,cellsTotal=total*mapped.length,filled=0;
   res.forEach(function(r){filled+=r.filled;});
   var score=cellsTotal?Math.round(filled/cellsTotal*100):0;
-  var capNote=(!isProUnlocked()&&state.totalSourceRows>total)?" (FREE: "+total+" / "+state.totalSourceRows+")":"";
-  $("meta").textContent=state.name+" · "+total+" "+t.rowsWord+capNote+" · "+state.headers.length+" · "+state.preset.toUpperCase();
+
+  var client=($("clientName").value||"").trim();
+  var note=($("clientNote").value||"").trim();
+  $("clientSummary").textContent=(client||note)?("Клієнт: "+(client||"—")+(note?" · Нотатка: "+note:"")):"";
+  $("meta").textContent=state.name+" · "+total+" "+t.rowsWord+" · "+state.preset.toUpperCase()+(state.isDemo?" · DEMO":" · PRO");
   animateScore(score);
   $("scoreLbl").textContent=mapped.length?scoreLabel(score):t.noCols;
 
@@ -735,19 +986,29 @@ function render(){
   var missCells=0,invCells=0;
   res.forEach(function(r){FIELDS.forEach(function(f){var s=r.cells[f.key].st;if(s==="missing")missCells++;if(s==="invalid")invCells++;});});
   var sumData=[
-    [complete,t.sumLabels[0]],
-    [review,t.sumLabels[1]],
-    [incomplete,t.sumLabels[2]],
+    [complete,t.sumLabels[0]],[review,t.sumLabels[1]],[incomplete,t.sumLabels[2]],
     [missCells+invCells,t.sumLabels[3]+" ("+missCells+" / "+invCells+")"]
   ];
   $("sum").innerHTML=sumData.map(function(x){return '<div class="card glass"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>';}).join("");
 
+  var uniqueDomains={};
+  res.forEach(function(r){var h=extractSiteHost(r.cells.website.raw)||getEmailDomain(r.cells.email.raw);if(h)uniqueDomains[h]=1;});
+  var removedCount=Math.max(0,(state.initialCount||total)-total);
+  var cpl=Math.max(1,Number($("costPerLead").value)||35);
+  var badOrDup=res.filter(function(r){return r.status==="Incomplete"||(state.dupRows[r.n]&&state.dupRows[r.n].length);}).length;
+  var savedRows=removedCount+badOrDup;
+  $("savingsStats").innerHTML=[
+    ['<b>'+state.initialCount+' → '+total+'</b><span>До / Після (видалено: '+removedCount+')</span>'],
+    ['<b>'+Object.keys(uniqueDomains).length+'</b><span>Унікальних компаній/доменів</span>'],
+    ['<b>'+savedRows+'</b><span>Відсіяно сміття та дублів</span>'],
+    ['<b>'+(savedRows*cpl)+' грн</b><span>Оцінка економії бюджету</span>']
+  ].map(function(x){return '<div class="card glass">'+x[0]+x[1]+'</div>';}).join("");
+
   var dupGroups=dupSummary.company.length+dupSummary.email.length+dupSummary.phone.length+dupSummary.website.length;
   state.lastSummaryText=[
-    "LeadCheck: "+state.name,
-    "Preset: "+state.preset.toUpperCase()+" | "+total+" "+t.rowsWord+" | "+score+"%",
-    t.sumLabels[0]+": "+complete+" | "+t.sumLabels[1]+": "+review+" | "+t.sumLabels[2]+": "+incomplete,
-    t.dupTitle+": "+dupGroups+" "+t.dupGroups
+    "LeadCheck: "+state.name+(client?" ("+client+")":""),
+    "Rows: "+total+" | Score: "+score+"% | Unique domains: "+Object.keys(uniqueDomains).length,
+    "Saved: "+savedRows+" (~"+(savedRows*cpl)+" UAH) | Dup groups: "+dupGroups
   ].join("\n");
 
   $("map").innerHTML=FIELDS.map(function(f){
@@ -762,13 +1023,9 @@ function render(){
   renderDuplicates(dupSummary);
   renderTable();
 }
-function cellHTML(c){
-  var t=T();
-  if(c.st==="unmapped")return '<span class="miss">'+esc(t.unmappedCell)+'</span>';
-  if(c.st==="missing")return '<span class="miss">'+esc(t.missingCell)+'</span>';
-  if(c.st==="invalid")return '<span class="badv">'+esc(c.raw)+'</span>';
-  return esc(c.raw);
-}
+
+function scoreLabel(p){var l=T().scoreLbl;return p>=90?l[0]:p>=75?l[1]:p>=50?l[2]:l[3];}
+
 function renderTable(){
   var t=T(),q=$("q").value.trim().toLowerCase(),f=$("flt").value;
   var list=state.res.filter(function(r){
@@ -785,42 +1042,46 @@ function renderTable(){
     var cls=r.status==="Complete"?"ok":r.status==="Needs review"?"warn":"bad";
     var dupChips=(state.dupRows[r.n]||[]).map(function(k){return '<span class="chip warn">'+esc(t.dupPrefix+t.fields[k])+'</span>';}).join("");
     var issueChips=r.issues.map(function(i){return '<span class="chip '+i.c+'">'+esc(i.t)+'</span>';}).join("");
-    var allChips=dupChips+issueChips;
-    return '<tr><td class="n">'+r.n+'</td>'+FIELDS.map(function(x){return '<td>'+cellHTML(r.cells[x.key])+'</td>';}).join("")+
-      '<td>'+(allChips||'<span class="miss">'+esc(t.noneIssue)+'</span>')+'</td>'+
+    var inputs=FIELDS.map(function(x){
+      var colIdx=+state.map[x.key];
+      var val=colIdx>=0?(r.rawRow[colIdx]||""):"";
+      var badCls=r.cells[x.key].st==="invalid"?" bad-input":"";
+      return '<td><input class="cell-edit'+badCls+'" data-row="'+(r.n-1)+'" data-col="'+colIdx+'" value="'+esc(val)+'" /></td>';
+    }).join("");
+    return '<tr><td class="n">'+r.n+'</td>'+inputs+
+      '<td>'+(dupChips+issueChips||'<span class="miss">'+esc(t.noneIssue)+'</span>')+'</td>'+
       '<td class="n">'+r.pct+'%</td><td><span class="chip '+cls+'">'+esc(t.status[r.status]||r.status)+'</span></td></tr>';
   }).join("");
+
+  Array.prototype.forEach.call(document.querySelectorAll(".cell-edit"),function(inp){
+    inp.addEventListener("change",function(){
+      var rIdx=+inp.getAttribute("data-row"),cIdx=+inp.getAttribute("data-col");
+      if(rIdx>=0&&cIdx>=0&&state.rows[rIdx]){
+        state.rows[rIdx][cIdx]=inp.value;
+        render();
+      }
+    });
+  });
+
   $("none").classList.toggle("hidden",list.length>0);
   $("count").textContent=list.length+" "+t.ofRows+" "+state.res.length+" "+t.rowsWord;
   $("cap").textContent=list.length>MAX_ROWS_SHOWN?MAX_ROWS_SHOWN+" / "+list.length:"";
 }
 
-function computeDuplicates(){
-  var keys=["company","email","phone","website"],results={},dupRows={};
-  keys.forEach(function(key){
-    var groups={};
-    state.res.forEach(function(r){
-      var cell=r.cells[key];
-      if(!cell||!cell.raw)return;
-      var value=cell.raw.trim().toLowerCase();
-      if(key==="company")value=normalizeCompany(value);
-      if(key==="phone")value=normalizePhone(value);
-      if(key==="website")value=value.replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/+$/,"");
-      if(!value)return;
-      if(!groups[value])groups[value]=[];
-      groups[value].push(r.n);
-    });
-    results[key]=Object.keys(groups).filter(function(v){return groups[v].length>1;}).map(function(v){
-      groups[v].forEach(function(rowNum){
-        if(!dupRows[rowNum])dupRows[rowNum]=[];
-        dupRows[rowNum].push(key);
-      });
-      return{value:v,rows:groups[v]};
-    });
+function cleanTrashAndDuplicates(){
+  if(!state.rows.length)return;
+  analyze();
+  computeDuplicates();
+  var before=state.rows.length;
+  state.rows=state.rows.filter(function(_,idx){
+    var r=state.res[idx];
+    var isDup=Boolean(state.dupRows[r.n]&&state.dupRows[r.n].length);
+    return r.status!=="Incomplete"&&!isDup;
   });
-  state.dupRows=dupRows;
-  return results;
+  render();
+  toast("Видалено рядків: "+(before-state.rows.length));
 }
+
 function renderDuplicates(results){
   var t=T(),keys=["company","email","phone","website"];
   results=results||computeDuplicates();
@@ -854,102 +1115,77 @@ function csvCell(v){
 }
 function saveCSV(lines,prefix){
   var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".csv";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
-function sourceHeaders(){
-  return (state.headers&&state.headers.length)?state.headers.map(function(h,i){return h||"Column "+(i+1);}):["Company","Website","Phone","Email"];
-}
+function sourceHeaders(){return (state.headers&&state.headers.length)?state.headers.map(function(h,i){return h||"Column "+(i+1);}):["Company","Website","Phone","Email"];}
 function sourceRow(r){
-  if(r.rawRow&&r.rawRow.length){
-    var cols=sourceHeaders();
-    return cols.map(function(_,i){return r.rawRow[i]!=null?r.rawRow[i]:"";});
-  }
-  var c=r.cells;
-  return [c.company.raw,c.website.raw,c.phone.raw,c.email.raw];
+  if(r.rawRow&&r.rawRow.length){var cols=sourceHeaders();return cols.map(function(_,i){return r.rawRow[i]!=null?r.rawRow[i]:"";});}
+  return [r.cells.company.raw,r.cells.website.raw,r.cells.phone.raw,r.cells.email.raw];
 }
 function exportExcel(){
   if(!requireProOrPay())return;
-  var t=T(),res=state.res||[],mapped=state.mapped||[],total=res.length,filled=0;
-  res.forEach(function(r){filled+=r.filled;});
-  var score=(total*mapped.length)?Math.round(filled/(total*mapped.length)*100):0;
-  var complete=res.filter(function(r){return r.status==="Complete";}).length;
-  var review=res.filter(function(r){return r.status==="Needs review";}).length;
-  var incomplete=res.filter(function(r){return r.status==="Incomplete";}).length;
-  var dupSummary=state.lastDups||computeDuplicates();
-  var dupGroups=dupSummary.company.length+dupSummary.email.length+dupSummary.phone.length+dupSummary.website.length;
   if(!window.XLSX){download();return;}
-  var wb=XLSX.utils.book_new();
+  var t=T(),res=state.res||[],srcHead=sourceHeaders(),wb=XLSX.utils.book_new();
   var wsSummary=XLSX.utils.aoa_to_sheet([
-    ["Metric","Value"],["File",state.name||"audit"],["Preset",state.preset.toUpperCase()],
-    ["Total rows",total],["Source columns",sourceHeaders().length],["Completeness %",score],
-    [t.sumLabels[0],complete],[t.sumLabels[1],review],[t.sumLabels[2],incomplete],
-    [t.dupTitle+" ("+t.dupGroups+")",dupGroups]
+    ["Client",($("clientName").value||"—")],["Note",($("clientNote").value||"—")],
+    ["File",state.name||"audit"],["Rows",res.length]
   ]);
-  wsSummary["!cols"]=[{wch:28},{wch:36}];
   XLSX.utils.book_append_sheet(wb,wsSummary,"Summary");
-  var srcHead=sourceHeaders();
-  var auditHead=["Row"].concat(srcHead,["Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]);
-  var auditRows=[auditHead];
-  res.forEach(function(r){
-    var c=r.cells;
-    auditRows.push([r.n].concat(sourceRow(r),[c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),r.issues.map(function(i){return i.t;}).join("; ")]));
-  });
-  var wsAudit=XLSX.utils.aoa_to_sheet(auditRows);
-  wsAudit["!cols"]=auditHead.map(function(_,i){return i===0?{wch:7}:{wch:22};});
-  XLSX.utils.book_append_sheet(wb,wsAudit,"Audit");
+  var auditRows=[["Row"].concat(srcHead,["Status","Issues"])];
+  res.forEach(function(r){auditRows.push([r.n].concat(sourceRow(r),[r.status,r.issues.map(function(i){return i.t;}).join("; ")]));});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(auditRows),"Audit");
   var cleanRows=[srcHead];
   res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length);}).forEach(function(r){cleanRows.push(sourceRow(r));});
-  var wsClean=XLSX.utils.aoa_to_sheet(cleanRows);
-  wsClean["!cols"]=srcHead.map(function(){return{wch:24};});
-  XLSX.utils.book_append_sheet(wb,wsClean,"Clean");
-  var dupRows=[["Field","Normalized value","Rows"]];
-  ["company","email","phone","website"].forEach(function(k){(dupSummary[k]||[]).forEach(function(item){dupRows.push([k,item.value,item.rows.join(", ")]);});});
-  var wsDups=XLSX.utils.aoa_to_sheet(dupRows);
-  wsDups["!cols"]=[{wch:14},{wch:32},{wch:24}];
-  XLSX.utils.book_append_sheet(wb,wsDups,"Duplicates");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cleanRows),"Clean");
   XLSX.writeFile(wb,"leadcheck-ua-"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 function download(){
   if(!requireProOrPay())return;
-  var srcHead=sourceHeaders();
-  var head=["Row"].concat(srcHead,["Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]);
-  var lines=[head.map(csvCell).join(",")];
-  state.res.forEach(function(r){
-    var c=r.cells;
-    lines.push([r.n].concat(sourceRow(r),[c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),r.issues.map(function(i){return i.t;}).join("; ")]).map(csvCell).join(","));
-  });
+  var srcHead=sourceHeaders(),lines=[["Row"].concat(srcHead,["Status","Issues"]).map(csvCell).join(",")];
+  state.res.forEach(function(r){lines.push([r.n].concat(sourceRow(r),[r.status,r.issues.map(function(i){return i.t;}).join("; ")]).map(csvCell).join(","));});
   saveCSV(lines,"leadcheck-report-ua");
 }
 function downloadClean(){
   if(!requireProOrPay())return;
   var cleanRows=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length);});
-  var head=sourceHeaders(),lines=[head.map(csvCell).join(",")];
+  var lines=[sourceHeaders().map(csvCell).join(",")];
   cleanRows.forEach(function(r){lines.push(sourceRow(r).map(csvCell).join(","));});
   saveCSV(lines,"leadcheck-clean-ua");
 }
 function downloadDups(){
   if(!requireProOrPay())return;
-  var head=["Field","Normalized value","Rows"],lines=[head.map(csvCell).join(",")];
+  var lines=[["Field","Normalized value","Rows"].map(csvCell).join(",")];
   ["company","email","phone","website"].forEach(function(k){(state.lastDups[k]||[]).forEach(function(item){lines.push([k,item.value,item.rows.join(" ")].map(csvCell).join(","));});});
   saveCSV(lines,"leadcheck-duplicates-ua");
 }
 function copySummary(){
   var text=state.lastSummaryText;if(!text)return;
-  var btn=$("copySummary"),prev=btn.textContent;
-  var done=function(){btn.textContent=T().copied;toast(T().copied);setTimeout(function(){btn.textContent=prev;},2000);};
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback);}else{fallback();}
-  function fallback(){
-    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
-    document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(ta);
-  }
+  copyText(text);
+}
+
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return[];}}
+function saveHistory(entry){
+  try{
+    var list=loadHistory();list.unshift(entry);
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,6)));
+    renderHistory();
+  }catch(e){}
+}
+function renderHistory(){
+  var t=T(),list=loadHistory(),box=$("historyBox"),wrap=$("historyList");
+  if(!list.length){box.classList.add("hidden");return;}
+  box.classList.remove("hidden");
+  wrap.innerHTML=list.map(function(x){
+    return '<div class="hist-item"><b>'+esc(x.client||x.name)+'</b><small>'+esc(x.name)+' · '+x.score+'% · '+x.rows+' '+esc(t.rowsWord)+'</small></div>';
+  }).join("");
 }
 
 function showError(m){var e=$("error");e.textContent=m;e.classList.toggle("hidden",!m);}
-function load(text,name){
+function load(text,name,isDemo){
+  if(!isDemo&&!requireProOrPay())return;
   var now=Date.now();
   if(now-state.lastLoadAt<COOLDOWN_MS){showError(T().cooldownMsg);return;}
   state.lastLoadAt=now;
@@ -957,11 +1193,10 @@ function load(text,name){
   if(rows.length<2){showError("CSV < 2 rows");return;}
   if(rows.length-1>MAX_ROWS_TOTAL){showError(T().tooManyRows);return;}
   var headers=rows[0].slice(0,MAX_COLS).map(function(h){return String(h||"").trim();});
-  state.name=sanitizeName(name);state.headers=headers;
+  state.name=sanitizeName(name);state.headers=headers;state.isDemo=Boolean(isDemo);
   var n=headers.length;
-  var dataRows=rows.slice(1).map(function(r){var copy=r.slice(0,n);while(copy.length<n)copy.push("");return copy;});
-  state.totalSourceRows=dataRows.length;
-  state.rows=isProUnlocked()?dataRows:dataRows.slice(0,FREE_ROW_LIMIT);
+  state.rows=rows.slice(1).map(function(r){var copy=r.slice(0,n);while(copy.length<n)copy.push("");return copy;});
+  state.initialCount=state.rows.length;
   state.map=autoMap(headers);
   if(FIELDS.every(function(f){return state.map[f.key]==="";})){showError("No matching columns");return;}
   showError("");
@@ -969,26 +1204,25 @@ function load(text,name){
   $("q").value="";$("flt").value="all";
   $("intro").classList.add("hidden");$("results").classList.remove("hidden");
   render();window.scrollTo({top:0,behavior:"smooth"});
-  var dups=computeDuplicates();
-  var dupTotal=dups.company.length+dups.email.length+dups.phone.length+dups.website.length;
   var total=state.res.length,filled=0;
   state.res.forEach(function(r){filled+=r.filled;});
   var score=(total*state.mapped.length)?Math.round(filled/(total*state.mapped.length)*100):0;
-  saveHistory({name:state.name,rows:total,score:score,dups:dupTotal,ts:now});
+  saveHistory({name:state.name,client:($("clientName").value||"").trim(),rows:total,score:score,ts:nowKyivMs()});
 }
 function readFile(file){
   if(!file)return;
   if(file.size>MAX_BYTES){showError("> 25 MB");return;}
   var rd=new FileReader();
-  rd.onload=function(){load(String(rd.result),file.name);};
+  rd.onload=function(){load(String(rd.result),file.name,false);};
   rd.readAsText(file);
 }
+
 var SAMPLE='Компанія,Сайт,Телефон,Пошта\n'+
 'ТОВ "Нова Хвиля",https://novahvylya.ua,+380 67 412 88 90,info@novahvylya.ua\n'+
 'ФОП Коваленко,novahvylya.ua,0674128890,sales@ukr.net\n'+
 'ПП "Карпати Логістик",www.karpaty.ua,(050) 311-44-22,office@gmial.com\n'+
 'ТОВ Карпати Логістик,karpaty.ua,+380503114422,hello@karpaty.ua\n'+
-'Агенція "Схід",,+380 93 700 11 22,\n'+
+'Агенція "Схід",other-site.ua,+380 93 700 11 22,team@agency.ua\n'+
 'ФОП Мельник,,093-111,N/A\n'+
 'Дніпро Трейд,dnipro trade,,manager@i.ua\n'+
 'Тест Лід,,,\n';
@@ -996,45 +1230,43 @@ var SAMPLE='Компанія,Сайт,Телефон,Пошта\n'+
 document.addEventListener("pointerdown",function(e){
   var btn=e.target.closest&&e.target.closest(".btn,.nav-seg button,button");
   if(!btn)return;
-  var r=btn.getBoundingClientRect();
-  var wave=document.createElement("span");
-  wave.className="ripple-wave";
-  wave.style.left=(e.clientX-r.left)+"px";
-  wave.style.top=(e.clientY-r.top)+"px";
-  btn.appendChild(wave);
-  setTimeout(function(){if(wave.parentNode)wave.parentNode.removeChild(wave);},520);
+  var r=btn.getBoundingClientRect(),wave=document.createElement("span");
+  wave.className="ripple-wave";wave.style.left=(e.clientX-r.left)+"px";wave.style.top=(e.clientY-r.top)+"px";
+  btn.appendChild(wave);setTimeout(function(){if(wave.parentNode)wave.parentNode.removeChild(wave);},520);
 });
 
-$("logoHome").addEventListener("click",function(){
-  $("results").classList.add("hidden");
-  $("intro").classList.remove("hidden");
-  showError("");
-  renderHistory();
-  window.scrollTo({top:0,behavior:"smooth"});
-});
-Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"),function(b){
-  b.addEventListener("click",function(){state.lang=b.getAttribute("data-lang");applyLang();});
-});
-$("openPayBtn").addEventListener("click",function(){$("payModal").classList.add("open");});
-$("closePayBtn").addEventListener("click",function(){$("payModal").classList.remove("open");});
-$("payModal").addEventListener("click",function(e){if(e.target===$("payModal"))$("payModal").classList.remove("open");});
+$("logoHome").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("");renderHistory();});
+Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"),function(b){b.addEventListener("click",function(){state.lang=b.getAttribute("data-lang");applyLang();});});
+$("openPayBtn").addEventListener("click",function(){openModal("pay");});
+$("openPromoTabBtn").addEventListener("click",function(){openModal("promo");});
+$("tabPay").addEventListener("click",function(){openModal("pay");});
+$("tabPromo").addEventListener("click",function(){openModal("promo");});
+$("closePayBtn").addEventListener("click",closeModal);
+$("closePromoBtn").addEventListener("click",closeModal);
+$("payModal").addEventListener("click",function(e){if(e.target===$("payModal"))closeModal();});
+$("applyPromoBtn").addEventListener("click",applyPromo);
+$("promoInput").addEventListener("keydown",function(e){if(e.key==="Enter")applyPromo();});
+Array.prototype.forEach.call(document.querySelectorAll(".open-pay-tier"),function(b){b.addEventListener("click",function(){openModal("pay");});});
 
-$("file").addEventListener("change",function(e){readFile(e.target.files[0]);e.target.value="";});
 var drop=$("drop");
 ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over");});});
 ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over");});});
-drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0]);});
-$("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads-ua.csv");});
+drop.addEventListener("drop",function(e){if(!requireProOrPay())return;readFile(e.dataTransfer.files[0]);});
+
+$("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads-ua.csv",true);});
 $("togglePaste").addEventListener("click",function(){
+  if(!requireProOrPay())return;
   $("pasteBox").classList.toggle("hidden");
   if(!$("pasteBox").classList.contains("hidden"))$("pasteInput").focus();
 });
 $("closePaste").addEventListener("click",function(){$("pasteBox").classList.add("hidden");showError("");});
 $("runPaste").addEventListener("click",function(){
+  if(!requireProOrPay())return;
   var txt=$("pasteInput").value.trim();
   if(!txt){showError(T().pasteEmpty);return;}
-  load(txt,"pasted-leads-ua.csv");
+  load(txt,"pasted-leads-ua.csv",false);
 });
+$("cleanTrashBtn").addEventListener("click",cleanTrashAndDuplicates);
 $("downloadExcel").addEventListener("click",exportExcel);
 $("download").addEventListener("click",download);
 $("downloadClean").addEventListener("click",downloadClean);
@@ -1045,12 +1277,18 @@ $("clearHistory").addEventListener("click",function(){try{localStorage.removeIte
 $("reset").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("");renderHistory();});
 $("q").addEventListener("input",renderTable);
 $("flt").addEventListener("change",renderTable);
+$("costPerLead").addEventListener("input",function(){if(!$("results").classList.contains("hidden"))render();});
 $("presetIntro").addEventListener("change",function(e){state.preset=e.target.value;$("presetResults").value=state.preset;});
 $("presetResults").addEventListener("change",function(e){state.preset=e.target.value;$("presetIntro").value=state.preset;render();});
 
 syncAdminFlagFromUrl();
 renderPaymentDetails();
 applyLang();
+setInterval(function(){
+  $("kyivClock").textContent=formatKyivClock();
+  refreshPlanUI();
+},1000);
+$("kyivClock").textContent=formatKyivClock();
 })();
 </script>
 </body>
