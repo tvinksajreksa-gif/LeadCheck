@@ -221,7 +221,7 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
   <section id="intro" class="hero">
     <div class="pill"><i></i>Enterprise CSV Hygiene</div>
     <h1>Check your lead list before you use it</h1>
-    <p class="lead">Upload a CSV and LeadCheck detects missing fields, malformed contacts, free/disposable emails and cross-row duplicates.</p>
+    <p class="lead">Upload a CSV and LeadCheck detects missing fields, malformed contacts, email typos, free/disposable emails and cross-row duplicates.</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".csv,text/csv,text/plain">
       <strong>Drop a CSV file here, or select one</strong>
@@ -248,6 +248,7 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
       <div class="row" style="margin:0">
         <button class="btn" id="download" type="button">Download report (CSV)</button>
         <button class="btn alt" id="downloadClean" type="button">Download clean CSV</button>
+        <button class="btn alt" id="copySummary" type="button">Copy summary</button>
         <button class="btn alt" id="reset" type="button">Check another file</button>
       </div>
     </div>
@@ -321,12 +322,18 @@ var FIELDS=[
 var FREE_DOMAINS={
   "gmail.com":1,"googlemail.com":1,"yahoo.com":1,"hotmail.com":1,"outlook.com":1,
   "live.com":1,"msn.com":1,"icloud.com":1,"aol.com":1,"proton.me":1,"protonmail.com":1,
-  "mail.ru":1,"yandex.ru":1,"icloud.com":1,"gmx.com":1,"zoho.com":1,
+  "mail.ru":1,"yandex.ru":1,"gmx.com":1,"zoho.com":1,
   "tempmail.com":1,"guerrillamail.com":1,"10minutemail.com":1,"mailinator.com":1,"yopmail.com":1
+};
+var DOMAIN_TYPOS={
+  "gmial.com":"gmail.com","gamil.com":"gmail.com","gmai.com":"gmail.com","gmail.co":"gmail.com",
+  "yaho.com":"yahoo.com","yahooo.com":"yahoo.com","ymail.co":"ymail.com",
+  "outlok.com":"outlook.com","outloo.com":"outlook.com","hotmal.com":"hotmail.com","hotmial.com":"hotmail.com",
+  "iclod.com":"icloud.com","icloud.co":"icloud.com","mail.r":"mail.ru","yandex.r":"yandex.ru"
 };
 var HISTORY_KEY="leadcheck_history_v1";
 var MAX_ROWS_SHOWN=500, MAX_BYTES=25*1024*1024;
-var state={name:"",headers:[],rows:[],map:{},res:[],mapped:[],preset:"us",dupRows:{}};
+var state={name:"",headers:[],rows:[],map:{},res:[],mapped:[],preset:"us",dupRows:{},lastSummaryText:""};
 var $=function(id){return document.getElementById(id)};
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -355,12 +362,20 @@ function parseCSV(text){
   return rows.filter(function(r){return r.some(function(v){return v.trim()!==""})});
 }
 
-/* ---------- Checks (format + deliverability risk) ---------- */
+/* ---------- Checks (format + typos + deliverability risk) ---------- */
 var MISSING=/^(n\/?a|na|none|null|nil|undefined|unknown|tbd|-+|\.+)$/i;
 function isMissing(v){return v===""||MISSING.test(v)}
-function isFreeEmail(v){
+function getEmailDomain(v){
   var parts=String(v||"").toLowerCase().split("@");
-  return parts.length===2&&!!FREE_DOMAINS[parts[1]];
+  return parts.length===2?parts[1]:"";
+}
+function isFreeEmail(v){
+  var dom=getEmailDomain(v);
+  return !!(dom&&FREE_DOMAINS[dom]);
+}
+function getEmailTypoSuggestion(v){
+  var dom=getEmailDomain(v);
+  return dom&&DOMAIN_TYPOS[dom]?DOMAIN_TYPOS[dom]:"";
 }
 var CHECK={
   company:function(v){return v.length>=2&&/[A-Za-z0-9\u00C0-\uFFFF]/.test(v)},
@@ -411,7 +426,11 @@ function analyze(){
         filled++;
         st=CHECK[f.key](raw)?"ok":"invalid";
         if(st==="invalid")issues.push({t:f.label+": invalid format",c:"bad"});
-        else if(f.key==="email"&&isFreeEmail(raw))issues.push({t:"Free/disposable email",c:"warn"});
+        else if(f.key==="email"){
+          var typo=getEmailTypoSuggestion(raw);
+          if(typo)issues.push({t:"Typo? "+typo,c:"warn"});
+          else if(isFreeEmail(raw))issues.push({t:"Free/disposable email",c:"warn"});
+        }
       }
       if(st!=="ok")problems++;
       cells[f.key]={raw:raw,st:st};
@@ -472,6 +491,15 @@ function render(){
   res.forEach(function(r){FIELDS.forEach(function(f){var s=r.cells[f.key].st;if(s==="missing")missCells++;if(s==="invalid")invCells++})});
   $("sum").innerHTML=[[complete,"Complete rows"],[review,"Rows to review"],[incomplete,"Incomplete rows"],[missCells+invCells,"Cells to fix ("+missCells+" missing, "+invCells+" invalid)"]]
     .map(function(x){return '<div class="card"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>'}).join("");
+
+  var dupGroups=dupSummary.company.length+dupSummary.email.length+dupSummary.phone.length+dupSummary.website.length;
+  state.lastSummaryText=[
+    "LeadCheck Audit: "+state.name,
+    "Preset: "+state.preset.toUpperCase()+" | Rows: "+total+" | Completeness: "+score+"%",
+    "Complete: "+complete+" | Needs review: "+review+" | Incomplete: "+incomplete,
+    "Cells to fix: "+(missCells+invCells)+" ("+missCells+" missing, "+invCells+" invalid)",
+    "Duplicate groups: "+dupGroups+" (companies: "+dupSummary.company.length+", emails: "+dupSummary.email.length+", phones: "+dupSummary.phone.length+", websites: "+dupSummary.website.length+")"
+  ].join("\n");
 
   $("map").innerHTML=FIELDS.map(function(f){
     var o='<option value="">Not mapped</option>'+state.headers.map(function(h,i){return '<option value="'+i+'"'+(String(i)===state.map[f.key]?" selected":"")+'>'+esc(h||"(column "+(i+1)+")")+'</option>'}).join("");
@@ -574,7 +602,7 @@ function renderDuplicates(results){
   $("duplicateDetails").innerHTML=html || '<p style="color:var(--ok);margin:4px 0 0">No duplicates found.</p>';
 }
 
-/* ---------- Report download ---------- */
+/* ---------- Report download & copy ---------- */
 function csvCell(v){
   v=String(v==null?"":v);
   if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;
@@ -608,6 +636,28 @@ function downloadClean(){
   a.download="leadcheck-clean-"+new Date().toISOString().slice(0,10)+".csv";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function copySummary(){
+  var text=state.lastSummaryText;
+  if(!text)return;
+  var btn=$("copySummary");
+  var done=function(){
+    var prev=btn.textContent;
+    btn.textContent="Copied!";
+    setTimeout(function(){btn.textContent=prev},2000);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+  }else{
+    fallbackCopy();
+  }
+  function fallbackCopy(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){}
+    document.body.removeChild(ta);
+  }
 }
 
 /* ---------- Loading ---------- */
@@ -650,7 +700,7 @@ var SAMPLE='Company Name,Website,Phone,Email\n'+
 'Quality Tops Roofing,qualitytopsroofing.com,817-469,info@qualitytopsroofing.com\n'+
 'Compass Roofing,,(817) 349-3129,\n'+
 'Pertex Roofing and Construction LLC,,(214) 734-6270,N/A\n'+
-'Slate Roofing,buildslate com,,sales@buildslate.com\n'+
+'Slate Roofing,buildslate com,,sales@gmial.com\n'+
 'Roof Experts USA,,,\n'+
 '"Smith, Jones & Sons Roofing",https://smithjonesroofing.com,+1 972 555 0148,office@smithjonesroofing.com\n';
 
@@ -662,6 +712,7 @@ drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0])});
 $("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads.csv")});
 $("download").addEventListener("click",download);
 $("downloadClean").addEventListener("click",downloadClean);
+$("copySummary").addEventListener("click",copySummary);
 $("reset").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("");renderHistory()});
 $("q").addEventListener("input",renderTable);
 $("flt").addEventListener("change",renderTable);
