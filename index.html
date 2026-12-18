@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LeadCheck — Перевірка та очистка B2B-баз</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
+    :root, [data-theme="dark"] {
       --bg: #050811;
       --glass: rgba(255, 255, 255, 0.06);
       --glass-hi: rgba(255, 255, 255, 0.12);
@@ -18,188 +18,145 @@
       --ok: #34d399;
       --warn: #fbbf24;
       --bad: #fb7185;
+      --th-bg: #0b1120;
+      --inp-bg: rgba(0, 0, 0, 0.36);
+      --glow1: rgba(56, 189, 248, 0.18);
+      --glow2: rgba(167, 139, 250, 0.18);
     }
+    [data-theme="light"] {
+      --bg: #f3f6fc;
+      --glass: rgba(255, 255, 255, 0.82);
+      --glass-hi: rgba(15, 23, 42, 0.06);
+      --border: rgba(15, 23, 42, 0.12);
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent2: #7c3aed;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #e11d48;
+      --th-bg: #e2e8f0;
+      --inp-bg: rgba(255, 255, 255, 0.92);
+      --glow1: rgba(2, 132, 199, 0.14);
+      --glow2: rgba(124, 58, 237, 0.12);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .hidden { display: none !important; }
     body {
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 12% 8%, rgba(56,189,248,0.17), transparent 40%),
-        radial-gradient(circle at 88% 92%, rgba(167,139,250,0.17), transparent 45%),
+        radial-gradient(circle at 12% 8%, var(--glow1), transparent 42%),
+        radial-gradient(circle at 88% 92%, var(--glow2), transparent 45%),
         var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      padding: 20px 16px 68px;
+      padding: clamp(12px, 3vw, 24px) clamp(10px, 2.5vw, 18px) 72px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       background: var(--glass); border: 1px solid var(--border); border-radius: 22px;
-      padding: 14px 18px; backdrop-filter: blur(18px); position: sticky; top: 10px; z-index: 30;
+      padding: 12px 16px; backdrop-filter: blur(18px); position: sticky; top: 10px; z-index: 30;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; cursor: pointer; }
     .logo {
       width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101d; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 900;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
     }
     .nav-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .nav-seg button { border: none; border-radius: 0; padding: 7px 11px; background: transparent; font-size: 12px; }
-    .nav-seg button.active { background: rgba(56,189,248,0.24); color: var(--ink); }
+    .nav-seg button { border: none; border-radius: 0; padding: 7px 10px; background: transparent; font-size: 12px; }
+    .nav-seg button.active { background: rgba(56, 189, 248, 0.24); color: var(--ink); }
     .plan-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
       font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--glass-hi);
       font-variant-numeric: tabular-nums;
     }
-    .plan-pill.pro { border-color: rgba(52,211,153,0.5); color: var(--ok); background: rgba(52,211,153,0.14); }
+    .plan-pill.pro { border-color: rgba(52, 211, 153, 0.55); color: var(--ok); background: rgba(52, 211, 153, 0.14); }
     .clock-pill { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .card {
       background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
-      padding: 20px; backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      padding: clamp(16px, 3vw, 24px); backdrop-filter: blur(20px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.18); animation: floatIn 0.35s ease both;
     }
     .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .pill { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 10px; }
+    h1 { font-size: clamp(24px, 4.8vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 10px; }
     .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .lead { color: var(--muted); font-size: 15px; max-width: 820px; line-height: 1.5; }
-    .note, .err { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .lead { color: var(--muted); font-size: clamp(14px, 2vw, 15px); max-width: 840px; line-height: 1.55; }
+    .note, .err { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
     .err { color: var(--bad); font-weight: 700; }
 
-    .client-bar {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px;
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .info-box {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
     }
+    .info-box h3 { font-size: 16px; margin-bottom: 8px; }
+    .info-box ol, .info-box ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    .client-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
     .inp {
       width: 100%; padding: 10px 13px; border-radius: 12px;
-      border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: var(--ink); font-size: 13px;
+      border: 1px solid var(--border); background: var(--inp-bg); color: var(--ink); font-size: 13px;
     }
 
     .drop {
-      position: relative; overflow: hidden; margin-top: 14px; border: 2px dashed rgba(56,189,248,0.45);
-      border-radius: 18px; padding: 26px; text-align: center; background: rgba(56,189,248,0.04);
+      position: relative; overflow: hidden; margin-top: 14px; border: 2px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 20px; padding: clamp(20px, 4vw, 30px); text-align: center; background: rgba(56, 189, 248, 0.05);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .drop.over { border-color: var(--ok); background: rgba(52,211,153,0.08); }
+    .drop.over { border-color: var(--ok); transform: scale(1.006); background: rgba(52, 211, 153, 0.09); }
     .drop h3 { font-size: 17px; margin-bottom: 6px; }
     .drop p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 
     .actions, .row-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
     button, .btn, select {
       position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--glass-hi);
-      color: var(--ink); padding: 10px 15px; border-radius: 13px; font-weight: 700; font-size: 13px;
+      color: var(--ink); padding: 10px 14px; border-radius: 13px; font-weight: 700; font-size: 13px;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
-      transition: transform 0.12s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    button:active, .btn:active { transform: scale(0.98); }
-    select { background: #0b1120; }
-    button.primary, .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101d; border: none; }
-    button.danger { border-color: rgba(251,113,133,0.45); color: var(--bad); background: rgba(251,113,133,0.09); }
+    button:hover, .btn:hover { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 6px 18px rgba(56, 189, 248, 0.14); }
+    button:active, .btn:active { transform: scale(0.97); }
+    select { background: var(--th-bg); }
+    button.primary, .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
+    button.danger { border-color: rgba(251, 113, 133, 0.48); color: var(--bad); background: rgba(251, 113, 133, 0.1); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .ripple-wave {
-      position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%) scale(0);
-      background: rgba(255,255,255,0.45); animation: ripple 0.52s ease-out forwards; pointer-events: none;
+      position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%) scale(0);
+      background: rgba(255, 255, 255, 0.45); animation: ripple 0.52s ease-out forwards; pointer-events: none;
     }
-    @keyframes ripple { to { transform: translate(-50%,-50%) scale(18); opacity: 0; } }
+    @keyframes ripple { to { transform: translate(-50%, -50%) scale(18); opacity: 0; } }
 
     textarea {
-      width: 100%; min-height: 140px; margin-top: 12px; padding: 12px; border-radius: 14px;
-      border: 1px solid var(--border); background: rgba(0,0,0,0.4); color: var(--ink); font-family: ui-monospace, monospace; font-size: 12px;
+      width: 100%; min-height: 135px; margin-top: 12px; padding: 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--inp-bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 12px;
     }
 
     .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
     .tier {
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
-    .tier.featured { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.06); }
+    .tier.featured { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.07); }
     .tier-price { font-size: 24px; font-weight: 900; margin: 6px 0; }
     .tier ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
-    .hist-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
-    .hist-item {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .hist-item small { color: var(--muted); font-size: 12px; }
+    .hist-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .hist-item { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .hist-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 
-    .res-head { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
-    .score-box { display: flex; align-items: center; gap: 14px; min-width: 240px; }
-    .score-num { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .gauge { width: 140px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 5px 0; }
-    .gauge > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.4s; }
-
-    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
-    .f { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 15px; padding: 13px; }
-    .f .v { font-size: 22px; font-weight: 800; margin: 4px 0; }
-    .f small { color: var(--muted); font-size: 12px; }
-    .meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 6px 0; }
-    .meter > i { display: block; height: 100%; background: var(--accent); }
-
-    .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 14px; }
-    .card.glass { padding: 14px; border-radius: 16px; }
-    .card.glass b { font-size: 21px; display: block; font-variant-numeric: tabular-nums; }
-    .card.glass span { font-size: 12px; color: var(--muted); }
-
-    .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
-    .map-grid label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .map-grid select { width: 100%; }
-
-    .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
-    .chk {
-      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
-    }
-    .chk input { accent-color: var(--ok); }
-
-    .dup-row-btn {
-      width: 100%; justify-content: space-between; margin-top: 6px; padding: 9px 12px;
-      background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3);
-    }
-
-    .table-wrap { margin-top: 12px; overflow: auto; border-radius: 16px; border: 1px solid var(--border); max-height: 470px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
-    th { position: sticky; top: 0; background: #0b1120; color: var(--muted); font-size: 12px; z-index: 2; }
-    td.n { font-variant-numeric: tabular-nums; color: var(--muted); }
-    .cell-edit {
-      width: 100%; min-width: 125px; padding: 6px 8px; border-radius: 9px;
-      border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.34); color: var(--ink); font-size: 12px;
-    }
-    .cell-edit:focus { outline: none; border-color: var(--accent); }
-    .cell-edit.bad-input { border-color: rgba(251,113,133,0.75); color: var(--bad); font-weight: 700; }
-    .miss { color: var(--muted); font-style: italic; }
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 1px 3px 1px 0; }
-    .chip.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
-    .chip.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
-    .chip.bad, .chip.miss2 { background: rgba(251,113,133,0.16); color: var(--bad); }
-
-    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
-    .pay-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
-    }
-    .pay-label { font-size: 11px; color: var(--muted); }
-    .pay-val { font-size: 13px; font-weight: 700; word-break: break-all; font-family: ui-monospace, monospace; }
-    .copy-btn { padding: 6px 10px; font-size: 11px; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.76); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { justify-content: center; opacity: 0.72; }
-    .tab-btn.active { opacity: 1; border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.16); }
-
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; border: 1px solid rgba(52,211,153,0.55); color: var(--ok);
-      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 120;
-    }
-    @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .topbar, .card:last-of-type, .row-controls, #actionsBar, .copy-btn, .danger { display: none !important; }
-      .card { background: #fff; border: 1px solid #ccc; box-shadow: none; color: #000; }
-      .cell-edit { border: none; background: transparent; color: #000; padding: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .social-link {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--glass-hi); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px;
     }
   </style>
 </head>
@@ -207,15 +164,16 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand" id="logoHome"><div class="logo">✓</div><span>LeadCheck</span></div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <span class="clock-pill" id="kyivClock">Kyiv: --:--:--</span>
         <div class="nav-seg">
           <button type="button" data-lang="uk" class="active">UA</button>
           <button type="button" data-lang="en">EN</button>
           <button type="button" data-lang="ru">RU</button>
         </div>
+        <button type="button" id="themeToggleBtn" title="Змінити тему">☀ Світла</button>
         <span class="plan-pill" id="planBadge">DEMO • тест</span>
-        <button type="button" class="primary" id="openPayBtn">💳 PRO / Промокод</button>
+        <button type="button" class="primary" id="openPayBtn">💳 Оплата / Ключ</button>
       </div>
     </header>
 
@@ -225,18 +183,37 @@
         <span class="pill" id="badgeHygiene">Гігієна CSV</span>
         <span class="pill">Demo-safe: без пробиву свого CSV</span>
       </div>
-      <h1 id="heroTitle">Перевіряйте базу лідів до запуску</h1>
-      <p class="lead" id="heroLead">У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються через PRO або одноразовий промокод.</p>
+      <h1 id="heroTitle">Перевіряйте базу лідів <span class="grad">до запуску кампанії</span></h1>
+      <p class="lead" id="heroLead">У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються після оплати по реквізитах і видачі ключа в Telegram @mihalich_22.</p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>📘 Інструкція: як користуватись</h3>
+          <ol>
+            <li>Натисніть <strong>«Тестова база (UA)»</strong> — відредагуйте поля прямо в таблиці та перевірте фільтри й дублікати.</li>
+            <li>Для перевірки власної бази перекажіть кошти за реквізитами Monobank і надішліть чек <strong>@mihalich_22</strong>.</li>
+            <li>Після підтвердження отримайте одноразовий ключ на час (за часом України) та вивантажте чисту базу.</li>
+          </ol>
+        </div>
+        <div class="info-box">
+          <h3>⚡ Чому обирають LeadCheck</h3>
+          <ul>
+            <li><strong>Приватність:</strong> файли не йдуть на сторонні сервери — аудит у браузері.</li>
+            <li><strong>Точніше за базові чекери:</strong> ТОВ/ФОП нормалізація, розбіжність домен/сайт, ролеві пошти та автофікс опечаток.</li>
+            <li><strong>Економія бюджету:</strong> калькулятор одразу показує, скільки грн ви не злиєте в дублі та биті адреси.</li>
+          </ul>
+        </div>
+      </div>
 
       <div class="client-bar">
         <input class="inp" id="clientName" type="text" placeholder="Клієнт / проєкт (наприклад: ТОВ Альфа)" />
         <input class="inp" id="clientNote" type="text" placeholder="Нотатка до бази (для видачі в @mihalich_22)" />
-        <input class="inp" id="costPerLead" type="number" min="1" max="5000" value="35" title="Вартість 1 ліда / дзвінка (грн)" placeholder="Ціна ліда, грн" />
+        <input class="inp" id="costPerLead" type="number" min="1" max="5000" value="35" placeholder="Ціна ліда, грн" />
       </div>
 
       <div class="drop" id="drop">
         <h3 id="dropTitle">Тестовий режим: перевірте демо-базу з редагуванням</h3>
-        <p id="dropSub">Щоб завантажити свій файл CSV або вставити текст — активуйте PRO або промокод.</p>
+        <p id="dropSub">Завантаження свого CSV та вставка тексту доступні лише після активації ключа від @mihalich_22.</p>
         <div class="actions" style="justify-content:center; margin-top:0;">
           <button type="button" class="primary" id="sample">▶ Тестова база (UA)</button>
           <label class="btn" id="fileLabel">🔒 Свій CSV (PRO) <input type="file" id="file" accept=".csv,text/csv" hidden /></label>
@@ -267,7 +244,7 @@
             <div class="tier-price">99 грн</div>
             <ul id="t1List"></ul>
           </div>
-          <button type="button" class="open-pay-tier">Обрати 1 год</button>
+          <button type="button" class="open-pay-tier">Оплатити та отримати ключ</button>
         </div>
         <div class="tier featured">
           <div>
@@ -275,7 +252,7 @@
             <div class="tier-price">199 грн</div>
             <ul id="t2List"></ul>
           </div>
-          <button type="button" class="primary open-pay-tier">Обрати 24 год</button>
+          <button type="button" class="primary open-pay-tier">Оплатити та отримати ключ</button>
         </div>
         <div class="tier">
           <div>
@@ -283,7 +260,7 @@
             <div class="tier-price">599 грн</div>
             <ul id="t3List"></ul>
           </div>
-          <button type="button" class="open-pay-tier">Обрати Lifetime</button>
+          <button type="button" class="open-pay-tier">Оплатити та отримати ключ</button>
         </div>
       </div>
 
@@ -317,6 +294,8 @@
         <button type="button" id="download">🔒 Звіт (CSV)</button>
         <button type="button" id="downloadClean">🔒 Чиста база (CSV)</button>
         <button type="button" id="downloadDups">🔒 Дублікати (CSV)</button>
+        <button type="button" id="copyCleanEmailsBtn">Копіювати чисті email</button>
+        <button type="button" id="fixTyposBtn">✨ Автофікс опечаток</button>
         <button type="button" id="copySummary">Копіювати підсумок</button>
         <button type="button" id="printReport">🔒 Друк / PDF</button>
         <button type="button" class="danger" id="cleanTrashBtn">🧹 Видалити сміття / дублі</button>
@@ -375,26 +354,33 @@
     </section>
 
     <section class="card">
-      <h2 style="font-size:20px; margin-bottom:6px;">Оплата PRO (Monobank) або активація промокоду</h2>
-      <p class="note" style="margin-top:0;">Тарифи: <strong>1 год — 99 грн</strong>, <strong>24 год — 199 грн</strong>, <strong>Lifetime — 599 грн</strong>. Перекажіть кошти та надішліть чек у Telegram <strong>@mihalich_22</strong>.</p>
+      <h2 style="font-size:20px; margin-bottom:6px;">Оплата по реквізитах Monobank (через Telegram @mihalich_22)</h2>
+      <p class="note" style="margin-top:0;">Тарифи: <strong>1 год — 99 грн</strong>, <strong>24 год — 199 грн</strong>, <strong>Lifetime — 599 грн</strong>. Перекажіть кошти та надішліть чек у <strong>@mihalich_22</strong> — після підтвердження отримаєте одноразовий ключ на час.</p>
       <div class="pay-grid" id="payGridMain"></div>
       <div class="actions">
         <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
-        <button type="button" id="openPromoTabBtn">🎟 Ввести промокод</button>
+        <button type="button" id="openPromoTabBtn">🔑 Ввести виданий ключ</button>
       </div>
     </section>
+
+    <footer class="card">
+      <div class="footer-links">
+        <span class="note" style="margin:0;">LeadCheck · Локальний аудит B2B-баз · Оплата та видача ключів: @mihalich_22</span>
+        <a class="social-link" href="https://www.tiktok.com/@leadchecker_oficial" target="_blank" rel="noopener">🎵 TikTok: @leadchecker_oficial</a>
+      </div>
+    </footer>
   </div>
 
   <div class="modal-backdrop" id="payModal">
     <div class="card modal">
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabPay">💳 Оплата (Monobank)</button>
-        <button type="button" class="tab-btn" id="tabPromo">🎟 Промокод</button>
+        <button type="button" class="tab-btn active" id="tabPay">💳 Реквізити</button>
+        <button type="button" class="tab-btn" id="tabPromo">🔑 Ключ доступу</button>
       </div>
 
       <div id="panePay">
-        <h2 style="font-size:19px; margin-bottom:6px;">Реквізити для оплати PRO</h2>
-        <p class="note" style="margin-top:0;">1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн. Після оплати надішліть чек <strong>@mihalich_22</strong>.</p>
+        <h2 style="font-size:19px; margin-bottom:6px;">Оплата на карту Monobank</h2>
+        <p class="note" style="margin-top:0;">1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн. Надішліть чек у <strong>@mihalich_22</strong>, щоб отримати одноразовий ключ.</p>
         <div class="pay-grid" id="payGridModal" style="grid-template-columns:1fr;"></div>
         <div class="actions">
           <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
@@ -403,12 +389,12 @@
       </div>
 
       <div id="panePromo" class="hidden">
-        <h2 style="font-size:19px; margin-bottom:6px;">Активація промокоду</h2>
-        <p class="note" style="margin-top:0;">Кожен промокод одноразовий і прив'язується до пристрою. Строк дії рахується за часом України (Europe/Kyiv).</p>
-        <input class="inp" type="text" id="promoInput" placeholder="Наприклад: LC-DAY-82KQ або Maksonia222" autocomplete="off" style="margin-top:10px;" />
+        <h2 style="font-size:19px; margin-bottom:6px;">Активація одноразового ключа</h2>
+        <p class="note" style="margin-top:0;">Ключ видається після перевірки оплати в @mihalich_22. Строк дії рахується за часом України (Europe/Kyiv).</p>
+        <input class="inp" type="text" id="promoInput" placeholder="Наприклад: LC-DAY-82KQ" autocomplete="off" style="margin-top:10px;" />
         <div class="err" id="promoErr" style="min-height:18px;"></div>
         <div class="actions">
-          <button type="button" class="primary" id="applyPromoBtn">Активувати</button>
+          <button type="button" class="primary" id="applyPromoBtn">Активувати ключ</button>
           <button type="button" id="closePromoBtn">Закрити</button>
         </div>
       </div>
@@ -418,15 +404,19 @@
 (function(){
 "use strict";
 
+// Опційний онлайн-реєстр погашених ключів (Cloudflare Worker / API).
+// Якщо залишити порожнім "", працює локальна прив'язка до пристрою/браузера на GitHub Pages.
+var PROMO_API_URL = "";
+
 var I18N={
   uk:{
     lang:"uk",
     badgePrivacy:"Локально · Без завантаження",
     badgeHygiene:"Гігієна CSV",
-    heroTitle:"Перевіряйте базу лідів до запуску",
-    heroLead:"У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються через PRO або одноразовий промокод.",
+    heroTitle:"Перевіряйте базу лідів до запуску кампанії",
+    heroLead:"У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються після оплати по реквізитах і видачі ключа в Telegram @mihalich_22.",
     dropTitle:"Тестовий режим: перевірте демо-базу з редагуванням",
-    dropSub:"Щоб завантажити свій файл CSV або вставити текст — активуйте PRO або промокод.",
+    dropSub:"Завантаження свого CSV та вставка тексту доступні лише після активації ключа від @mihalich_22.",
     sample:"▶ Тестова база (UA)",
     togglePaste:"🔒 Вставити CSV (PRO)",
     runPaste:"Перевірити вставлений CSV",
@@ -463,10 +453,10 @@ var I18N={
     lang:"en",
     badgePrivacy:"Client-side · Zero upload",
     badgeHygiene:"CSV Hygiene",
-    heroTitle:"Check your lead list before you use it",
-    heroLead:"Public mode runs only the sample dataset with live editing. Custom CSV upload and exports (.xlsx / CSV / PDF) require PRO or a one-time promo code.",
+    heroTitle:"Check your lead list before campaign launch",
+    heroLead:"Public mode runs only the sample dataset with live editing. Custom CSV upload and exports (.xlsx / CSV / PDF) unlock after payment and key delivery via @mihalich_22.",
     dropTitle:"Demo mode: test the sample list with editing",
-    dropSub:"Activate PRO or a promo code to upload your own CSV or paste text.",
+    dropSub:"Activate a key from @mihalich_22 to upload your own CSV or paste text.",
     sample:"▶ Sample data (UA)",
     togglePaste:"🔒 Paste CSV (PRO)",
     runPaste:"Audit pasted CSV",
@@ -503,10 +493,10 @@ var I18N={
     lang:"ru",
     badgePrivacy:"В браузере · Без загрузки",
     badgeHygiene:"Гигиена CSV",
-    heroTitle:"Проверяйте базу лидов до запуска",
-    heroLead:"В открытом доступе работает только тестовая база с редактированием строк. Загрузка своего CSV и экспорт (.xlsx / CSV / PDF) открываются через PRO или промокод.",
+    heroTitle:"Проверяйте базу лидов до запуска кампании",
+    heroLead:"В открытом доступе работает только тестовая база с редактированием строк. Загрузка своего CSV и экспорт (.xlsx / CSV / PDF) открываются после оплаты и выдачи ключа в @mihalich_22.",
     dropTitle:"Тестовый режим: проверьте демо-базу с редактированием",
-    dropSub:"Чтобы загрузить свой CSV или вставить текст — активируйте PRO или промокод.",
+    dropSub:"Чтобы загрузить свой CSV или вставить текст — активируйте ключ от @mihalich_22.",
     sample:"▶ Тестовая база (UA)",
     togglePaste:"🔒 Вставить CSV (PRO)",
     runPaste:"Проверить вставленный CSV",
@@ -521,7 +511,7 @@ var I18N={
     t2:["Оптимально под базу","Чистые и дубли CSV","Калькулятор экономии"],
     t3:["Пожизненный доступ","История и клиенты","Выдача через @mihalich_22"],
     histTitle:"История проверок (локально)",clearHistory:"Очистить историю",
-    resTitle:"Результаты аудиту",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Отчёт (CSV)",downloadClean:"Чистая база (CSV)",
+    resTitle:"Результаты аудита",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Отчёт (CSV)",downloadClean:"Чистая база (CSV)",
     downloadDups:"Дубликаты (CSV)",copySummary:"Копировать сводку",copied:"Скопировано!",printReport:"Печать / PDF",reset:"Другой файл",
     scoreSub:"Доля заполненных ячеек",scoreLbl:["Отличная полнота","Хорошая полнота","Нужна доработка","В основном не заполнено"],noCols:"Нет совпадающих колонок",
     notMapped:"Колонка не сопоставлена",missStat:"пропущено",invStat:"неверный формат",
@@ -564,11 +554,12 @@ var DOMAIN_TYPOS={
 };
 
 var TELEGRAM_HANDLE="mihalich_22";
-var PRO_SESSION_KEY="leadcheck_pro_session_v2";
+var THEME_KEY="leadcheck_theme_v1";
+var PRO_SESSION_KEY="leadcheck_pro_session_v3";
 var PRO_UNLOCK_KEY="leadcheck_admin_pro_preview_v1";
-var USED_PROMOS_KEY="leadcheck_used_promos_v2";
+var USED_PROMOS_KEY="leadcheck_used_promos_v3";
 var DEVICE_ID_KEY="leadcheck_device_fp_v1";
-var HISTORY_KEY="leadcheck_history_ua_v2";
+var HISTORY_KEY="leadcheck_history_ua_v3";
 
 var PAYMENT_DETAILS=[
   {label:"Тарифи",value:"1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн"},
@@ -581,16 +572,10 @@ var PAYMENT_DETAILS=[
 
 // Одноразові промокоди (durationMs: null = назавжди)
 var PROMO_CATALOG={
-  "MAKSONIA222":null,
-  "MAKS0NIA333":24*3600*1000,
-  "MAKSONIA765":3600*1000,
-
   "LC-LIFETIME-8K2P":null,"LC-LIFETIME-5M9X":null,"LC-LIFETIME-3R7T":null,"LC-LIFETIME-6B4N":null,"LC-LIFETIME-9Q1W":null,
   "LC-LIFETIME-2F8Z":null,"LC-LIFETIME-7H5C":null,"LC-LIFETIME-4V3J":null,"LC-LIFETIME-1X6D":null,"LC-LIFETIME-0P9A":null,
-
   "LC-DAY-82KQ":24*3600*1000,"LC-DAY-39MX":24*3600*1000,"LC-DAY-71PR":24*3600*1000,"LC-DAY-54TN":24*3600*1000,"LC-DAY-96VB":24*3600*1000,
   "LC-DAY-23JW":24*3600*1000,"LC-DAY-68XZ":24*3600*1000,"LC-DAY-15HF":24*3600*1000,"LC-DAY-47QC":24*3600*1000,"LC-DAY-90LA":24*3600*1000,
-
   "LC-HOUR-7K92":3600*1000,"LC-HOUR-3M81":3600*1000,"LC-HOUR-9P42":3600*1000,"LC-HOUR-5X73":3600*1000,"LC-HOUR-2R64":3600*1000,
   "LC-HOUR-8N15":3600*1000,"LC-HOUR-4T96":3600*1000,"LC-HOUR-6B28":3600*1000,"LC-HOUR-1F57":3600*1000,"LC-HOUR-0D39":3600*1000
 };
@@ -611,6 +596,14 @@ function toast(msg){
   document.body.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},2300);
 }
 
+// Тема (чорна / біла)
+function applyTheme(theme){
+  var t=theme==="light"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",t);
+  try{localStorage.setItem(THEME_KEY,t);}catch(e){}
+  if($("themeToggleBtn"))$("themeToggleBtn").textContent=t==="dark"?"☀ Світла":"🌙 Чорна";
+}
+
 // Реальний час України (Europe/Kyiv)
 function nowKyivMs(){
   try{
@@ -618,8 +611,8 @@ function nowKyivMs(){
       timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit",
       hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
     });
-    var parts=fmt.formatToParts(new Date());
-    var map={};parts.forEach(function(p){map[p.type]=p.value;});
+    var parts=fmt.formatToParts(new Date()),map={};
+    parts.forEach(function(p){map[p.type]=p.value;});
     var iso=map.year+"-"+map.month+"-"+map.day+"T"+map.hour+":"+map.minute+":"+map.second+"Z";
     var d=new Date(iso);
     var tzParts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Kyiv",timeZoneName:"shortOffset"}).formatToParts(new Date());
@@ -630,33 +623,23 @@ function nowKyivMs(){
   }catch(e){return Date.now();}
 }
 function formatKyivClock(){
-  try{
-    return "Kyiv: "+new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
-  }catch(e){return "Kyiv: --:--:--";}
+  try{return "Kyiv: "+new Intl.DateTimeFormat("uk-UA",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());}
+  catch(e){return "Kyiv: --:--:--";}
 }
 
-// Відбиток пристрою (для прив'язки використаних промокодів у браузері)
 function getDeviceFingerprint(){
   try{
-    var saved=localStorage.getItem(DEVICE_ID_KEY);
-    if(saved)return saved;
+    var saved=localStorage.getItem(DEVICE_ID_KEY);if(saved)return saved;
     var raw=[navigator.userAgent,navigator.language,screen.width+"x"+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");
     var h=0x811c9dc5;
     for(var i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,0x01000193);}
     var fp="dev_"+(h>>>0).toString(36);
-    localStorage.setItem(DEVICE_ID_KEY,fp);
-    return fp;
+    localStorage.setItem(DEVICE_ID_KEY,fp);return fp;
   }catch(e){return "dev_local";}
 }
-function loadUsedPromos(){
-  try{return JSON.parse(localStorage.getItem(USED_PROMOS_KEY)||"{}");}catch(e){return {};}
-}
+function loadUsedPromos(){try{return JSON.parse(localStorage.getItem(USED_PROMOS_KEY)||"{}");}catch(e){return {};}}
 function saveUsedPromo(code){
-  try{
-    var u=loadUsedPromos();
-    u[code]={device:getDeviceFingerprint(),usedAt:nowKyivMs()};
-    localStorage.setItem(USED_PROMOS_KEY,JSON.stringify(u));
-  }catch(e){}
+  try{var u=loadUsedPromos();u[code]={device:getDeviceFingerprint(),usedAt:nowKyivMs()};localStorage.setItem(USED_PROMOS_KEY,JSON.stringify(u));}catch(e){}
 }
 
 function syncAdminFlagFromUrl(){
@@ -673,8 +656,7 @@ function getProSession(){
     if(!raw)return null;
     if(raw.lifetime)return raw;
     if(raw.expiresAt&&nowKyivMs()<raw.expiresAt)return raw;
-    localStorage.removeItem(PRO_SESSION_KEY);
-    return null;
+    localStorage.removeItem(PRO_SESSION_KEY);return null;
   }catch(e){return null;}
 }
 function isPro(){return Boolean(getProSession());}
@@ -684,77 +666,64 @@ function formatRemain(ms){
   return h+"г "+String(m).padStart(2,"0")+"хв "+String(sec).padStart(2,"0")+"с";
 }
 function refreshPlanUI(){
-  var sess=getProSession();
-  var badge=$("planBadge"),btn=$("openPayBtn");
+  var sess=getProSession(),badge=$("planBadge"),btn=$("openPayBtn");
   if(sess){
     badge.textContent=sess.lifetime?"PRO • Назавжди":"PRO • "+formatRemain(sess.expiresAt-nowKyivMs());
-    badge.classList.add("pro");
-    btn.textContent="✓ PRO активний";
+    badge.classList.add("pro");btn.textContent="✓ PRO активний";
     $("fileLabel").innerHTML='📄 Свій CSV <input type="file" id="file" accept=".csv,text/csv" hidden />';
     $("togglePaste").textContent="Вставити CSV текстом";
-    var p="";
-    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){
-      if($(id))$(id).textContent=p+T()[id==="downloadExcel"?"downloadExcel":id==="download"?"download":id==="downloadClean"?"downloadClean":id==="downloadDups"?"downloadDups":"printReport"];
-    });
+    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){if($(id))$(id).textContent=T()[id];});
   }else{
-    badge.textContent="DEMO • лише тест";
-    badge.classList.remove("pro");
-    btn.textContent="💳 PRO / Промокод";
+    badge.textContent="DEMO • лише тест";badge.classList.remove("pro");btn.textContent="💳 Оплата / Ключ";
     $("fileLabel").innerHTML='🔒 Свій CSV (PRO) <input type="file" id="file" accept=".csv,text/csv" hidden />';
     $("togglePaste").textContent="🔒 Вставити CSV (PRO)";
-    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){
-      var key=id==="downloadExcel"?"downloadExcel":id==="download"?"download":id==="downloadClean"?"downloadClean":id==="downloadDups"?"downloadDups":"printReport";
-      if($(id))$(id).textContent="🔒 "+T()[key];
-    });
+    ["downloadExcel","download","downloadClean","downloadDups","printReport"].forEach(function(id){if($(id))$(id).textContent="🔒 "+T()[id];});
   }
   bindFileInput();
 }
 function bindFileInput(){
-  var f=$("file");
-  if(!f||f._bound)return;
-  f._bound=true;
-  f.addEventListener("change",function(e){
-    if(!requireProOrPay()){e.target.value="";return;}
-    readFile(e.target.files[0]);e.target.value="";
-  });
+  var f=$("file");if(!f||f._bound)return;f._bound=true;
+  f.addEventListener("change",function(e){if(!requireProOrPay()){e.target.value="";return;}readFile(e.target.files[0]);e.target.value="";});
 }
 function requireProOrPay(){
   if(isPro())return true;
-  openModal("pay");
-  toast("Потрібен PRO або промокод (@"+TELEGRAM_HANDLE+")");
-  return false;
+  openModal("pay");toast("Потрібен ключ від @"+TELEGRAM_HANDLE);return false;
 }
-
 function openModal(tab){
   $("payModal").classList.add("open");
   var isPay=tab!=="promo";
-  $("tabPay").classList.toggle("active",isPay);
-  $("tabPromo").classList.toggle("active",!isPay);
-  $("panePay").classList.toggle("hidden",!isPay);
-  $("panePromo").classList.toggle("hidden",isPay);
-  $("promoErr").textContent="";
-  if(!isPay)$("promoInput").focus();
+  $("tabPay").classList.toggle("active",isPay);$("tabPromo").classList.toggle("active",!isPay);
+  $("panePay").classList.toggle("hidden",!isPay);$("panePromo").classList.toggle("hidden",isPay);
+  $("promoErr").textContent="";if(!isPay)$("promoInput").focus();
 }
 function closeModal(){$("payModal").classList.remove("open");}
 
-function applyPromo(){
+async function applyPromo(){
   var code=String($("promoInput").value||"").trim().toUpperCase();
-  if(!code){$("promoErr").textContent="Введіть промокод.";return;}
-  if(!Object.prototype.hasOwnProperty.call(PROMO_CATALOG,code)){
-    $("promoErr").textContent="Невірний промокод.";return;
-  }
+  if(!code){$("promoErr").textContent="Введіть ключ.";return;}
+  if(!Object.prototype.hasOwnProperty.call(PROMO_CATALOG,code)){$("promoErr").textContent="Невірний ключ.";return;}
   var used=loadUsedPromos();
-  if(used[code]){
-    $("promoErr").textContent="Цей промокод уже використано (прив'язка до пристрою).";return;
+  if(used[code]){$("promoErr").textContent="Цей ключ уже використано на цьому пристрої.";return;}
+
+  // Опційний серверний реєстр (якщо підключиш Cloudflare Worker)
+  if(PROMO_API_URL){
+    try{
+      var r=await fetch(PROMO_API_URL,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({code:code,device:getDeviceFingerprint()})
+      });
+      var data=await r.json();
+      if(!data||!data.ok){$("promoErr").textContent=(data&&data.message)||"Ключ уже активовано в системі.";return;}
+    }catch(e){$("promoErr").textContent="Помилка перевірки ключа на сервері.";return;}
   }
+
   var dur=PROMO_CATALOG[code];
   var sess=dur===null?{lifetime:true,code:code,activatedAt:nowKyivMs()}:{lifetime:false,code:code,expiresAt:nowKyivMs()+dur,activatedAt:nowKyivMs()};
   localStorage.setItem(PRO_SESSION_KEY,JSON.stringify(sess));
   saveUsedPromo(code);
-  $("promoInput").value="";
-  $("promoErr").textContent="";
-  closeModal();
-  refreshPlanUI();
+  delete PROMO_CATALOG[code];
+  $("promoInput").value="";$("promoErr").textContent="";
+  closeModal();refreshPlanUI();
   toast(dur===null?"PRO активовано назавжди!":"PRO активовано за часом України!");
 }
 
@@ -770,8 +739,7 @@ function renderPaymentDetails(){
   var html=PAYMENT_DETAILS.map(function(item){
     return '<div class="pay-row"><div><div class="pay-label">'+esc(item.label)+'</div><div class="pay-val">'+esc(item.value)+'</div></div><button type="button" class="copy-btn" data-copy="'+esc(item.value)+'">Копіювати</button></div>';
   }).join("");
-  $("payGridMain").innerHTML=html;
-  $("payGridModal").innerHTML=html;
+  $("payGridMain").innerHTML=html;$("payGridModal").innerHTML=html;
   Array.prototype.forEach.call(document.querySelectorAll(".copy-btn"),function(btn){
     if(!btn.hasAttribute("data-copy"))return;
     btn.addEventListener("click",function(){copyText(btn.getAttribute("data-copy")||"");});
@@ -780,19 +748,17 @@ function renderPaymentDetails(){
 
 function animateScore(target){
   cancelAnimationFrame(state.scoreAnimId);
-  var el=$("scoreNum"),bar=$("gaugeFill"),start=parseInt(el.textContent,10)||0,t0=null,dur=400;
+  var el=$("scoreNum"),bar=$("gaugeFill"),start=parseInt(el.textContent,10)||0,t0=null,dur=380;
   bar.style.width=Math.max(0,Math.min(100,target))+"%";
   function step(ts){
-    if(!t0)t0=ts;
-    var p=Math.min(1,(ts-t0)/dur),ease=1-Math.pow(1-p,3);
+    if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur),ease=1-Math.pow(1-p,3);
     el.textContent=Math.round(start+(target-start)*ease)+"%";
     if(p<1)state.scoreAnimId=requestAnimationFrame(step);
   }
   state.scoreAnimId=requestAnimationFrame(step);
 }
 function applyLang(){
-  var t=T();
-  document.documentElement.lang=t.lang;
+  var t=T();document.documentElement.lang=t.lang;
   ["badgePrivacy","badgeHygiene","heroTitle","heroLead","dropTitle","dropSub","sample","togglePaste","runPaste","closePaste","heroNote",
    "t1Name","t2Name","t3Name","histTitle","clearHistory","resTitle","copySummary","reset","scoreSub","dupTitle","mapTitle","mapNote","none"].forEach(function(id){
     if($(id)&&t[id])$(id).textContent=t[id];
@@ -800,30 +766,18 @@ function applyLang(){
   $("q").placeholder=t.searchPh;
   var fillList=function(id,arr){$(id).innerHTML=arr.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");};
   fillList("t1List",t.t1);fillList("t2List",t.t2);fillList("t3List",t.t3);
-  var syncPresets=function(sel){
-    if(sel.options[0])sel.options[0].textContent=t.presetUA;
-    if(sel.options[1])sel.options[1].textContent=t.presetUS;
-    if(sel.options[2])sel.options[2].textContent=t.presetIntl;
-  };
+  var syncPresets=function(sel){if(sel.options[0])sel.options[0].textContent=t.presetUA;if(sel.options[1])sel.options[1].textContent=t.presetUS;if(sel.options[2])sel.options[2].textContent=t.presetIntl;};
   syncPresets($("presetIntro"));syncPresets($("presetResults"));
-  var flt=$("flt"),curFlt=flt.value;
-  var fltVals=["all","issues","duplicates","missing","invalid","clean"];
-  flt.innerHTML=fltVals.map(function(v,i){return '<option value="'+v+'">'+esc(t.flt[i])+'</option>';}).join("");
-  flt.value=curFlt;
+  var flt=$("flt"),curFlt=flt.value,fltVals=["all","issues","duplicates","missing","invalid","clean"];
+  flt.innerHTML=fltVals.map(function(v,i){return '<option value="'+v+'">'+esc(t.flt[i])+'</option>';}).join("");flt.value=curFlt;
   $("theadRow").innerHTML=t.th.map(function(h){return "<th>"+esc(h)+"</th>";}).join("");
-  Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"),function(b){
-    b.classList.toggle("active",b.getAttribute("data-lang")===state.lang);
-  });
-  refreshPlanUI();
-  renderHistory();
-  if(!$("results").classList.contains("hidden"))render();
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"),function(b){b.classList.toggle("active",b.getAttribute("data-lang")===state.lang);});
+  refreshPlanUI();renderHistory();if(!$("results").classList.contains("hidden"))render();
 }
 
 function detectDelim(t){
-  var line="",q=false,i,c;
-  for(i=0;i<t.length;i++){c=t[i];if(c==='"')q=!q;if(!q&&(c==="\n"||c==="\r"))break;line+=c;}
-  var best=",",n=-1;
-  [",",";","\t"].forEach(function(d){var k=0,q2=false;for(var j=0;j<line.length;j++){if(line[j]==='"')q2=!q2;else if(!q2&&line[j]===d)k++;}if(k>n){n=k;best=d;}});
+  var line="",q=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(c==='"')q=!q;if(!q&&(c==="\n"||c==="\r"))break;line+=c;}
+  var best=",",n=-1;[",",";","\t"].forEach(function(d){var k=0,q2=false;for(var j=0;j<line.length;j++){if(line[j]==='"')q2=!q2;else if(!q2&&line[j]===d)k++;}if(k>n){n=k;best=d;}});
   return best;
 }
 function parseCSV(text){
@@ -853,16 +807,14 @@ var CHECK={
   company:function(v){return v.length>=2&&/[A-Za-z0-9\u0400-\u04FF\u4E00-\u9FFF]/.test(v);},
   website:function(v){
     if(/\s/.test(v))return false;
-    try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v);
-      if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
-      return /^([a-z0-9\u0400-\u04FF]([a-z0-9\u0400-\u04FF-]*[a-z0-9\u0400-\u04FF])?\.)+[a-z\u0400-\u04FF]{2,}$/i.test(u.hostname);
-    }catch(e){return false;}
+    try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v);if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
+      return /^([a-z0-9\u0400-\u04FF]([a-z0-9\u0400-\u04FF-]*[a-z0-9\u0400-\u04FF])?\.)+[a-z\u0400-\u04FF]{2,}$/i.test(u.hostname);}
+    catch(e){return false;}
   },
   phone:function(v){
     var s=v.replace(/\s*(ext\.?|extension|доб\.?|вн\.?|x|#)\s*\d{1,6}$/i,"");
     if(!/^\+?[\d\s().\-]+$/.test(s))return false;
-    var dg=s.replace(/\D/g,"");
-    if(/^(\d)\1+$/.test(dg))return false;
+    var dg=s.replace(/\D/g,"");if(/^(\d)\1+$/.test(dg))return false;
     if(state.preset==="ua")return /^380\d{9}$/.test(dg)||/^0\d{9}$/.test(dg);
     if(state.preset==="intl")return dg.length>=7&&dg.length<=15;
     if(s.trim()[0]==="+")return dg.length>=8&&dg.length<=15;
@@ -873,24 +825,13 @@ var CHECK={
     return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v);
   }
 };
-function normalizeCompany(v){
-  return String(v||"").toLowerCase()
-    .replace(/[«»"'’`]/g," ")
-    .replace(/\b(тов|фоп|пп|прат|пат|ат|ооо|ип|llc|inc|ltd|corp|co)\b/gi," ")
-    .replace(/\s+/g," ").trim();
-}
-function normalizePhone(v){
-  var dg=String(v||"").replace(/\D/g,"");
-  if(state.preset==="ua"&&/^0\d{9}$/.test(dg))return "38"+dg;
-  return dg;
-}
+function normalizeCompany(v){return String(v||"").toLowerCase().replace(/[«»"'’`]/g," ").replace(/\b(тов|фоп|пп|прат|пат|ат|ооо|ип|llc|inc|ltd|corp|co)\b/gi," ").replace(/\s+/g," ").trim();}
+function normalizePhone(v){var dg=String(v||"").replace(/\D/g,"");if(state.preset==="ua"&&/^0\d{9}$/.test(dg))return "38"+dg;return dg;}
 function autoMap(headers){
   var map={},used={};
   ["email","phone","website","company"].forEach(function(k){
     var f=FIELDS.filter(function(x){return x.key===k;})[0];
-    for(var i=0;i<headers.length;i++){
-      if(!used[i]&&f.re.test(headers[i].trim())){map[k]=String(i);used[i]=1;return;}
-    }
+    for(var i=0;i<headers.length;i++){if(!used[i]&&f.re.test(headers[i].trim())){map[k]=String(i);used[i]=1;return;}}
     map[k]="";
   });
   return map;
@@ -906,8 +847,7 @@ function analyze(){
       var raw=(r[+state.map[f.key]]||"").trim(),st;
       if(isMissing(raw)){st="missing";raw="";issues.push({t:lbl+t.missingIssue,c:"miss2"});}
       else{
-        filled++;
-        st=CHECK[f.key](raw)?"ok":"invalid";
+        filled++;st=CHECK[f.key](raw)?"ok":"invalid";
         if(st==="invalid")issues.push({t:lbl+t.invalidIssue,c:"bad"});
         else if(f.key==="email"){
           var dom=getEmailDomain(raw);
@@ -916,22 +856,15 @@ function analyze(){
           else if(ROLE_PREFIXES.test(raw))issues.push({t:t.roleEmail,c:"warn"});
         }
       }
-      if(st!=="ok")problems++;
-      cells[f.key]={raw:raw,st:st};
+      if(st!=="ok")problems++;cells[f.key]={raw:raw,st:st};
     });
-    var siteHost=extractSiteHost(cells.website.raw);
-    var mailDom=getEmailDomain(cells.email.raw);
-    if(siteHost&&mailDom&&!FREE_DOMAINS[mailDom]&&siteHost!==mailDom){
-      issues.push({t:t.domainMismatch,c:"warn"});
-    }
-    return{
-      n:i+1,rawRow:r,cells:cells,filled:filled,problems:problems,issues:issues,
+    var siteHost=extractSiteHost(cells.website.raw),mailDom=getEmailDomain(cells.email.raw);
+    if(siteHost&&mailDom&&!FREE_DOMAINS[mailDom]&&siteHost!==mailDom)issues.push({t:t.domainMismatch,c:"warn"});
+    return{n:i+1,rawRow:r,cells:cells,filled:filled,problems:problems,issues:issues,
       pct:mapped.length?Math.round(filled/mapped.length*100):0,
-      status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"
-    };
+      status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"};
   });
 }
-
 function computeDuplicates(){
   var keys=["company","email","phone","website"],results={},dupRows={};
   keys.forEach(function(key){
@@ -943,39 +876,31 @@ function computeDuplicates(){
       if(key==="phone")value=normalizePhone(value);
       if(key==="website")value=extractSiteHost(value);
       if(!value)return;
-      if(!groups[value])groups[value]=[];
-      groups[value].push(r.n);
+      if(!groups[value])groups[value]=[];groups[value].push(r.n);
     });
     results[key]=Object.keys(groups).filter(function(v){return groups[v].length>1;}).map(function(v){
       groups[v].forEach(function(rowNum){if(!dupRows[rowNum])dupRows[rowNum]=[];dupRows[rowNum].push(key);});
       return{value:v,rows:groups[v]};
     });
   });
-  state.dupRows=dupRows;
-  return results;
+  state.dupRows=dupRows;return results;
 }
+function scoreLabel(p){var l=T().scoreLbl;return p>=90?l[0]:p>=75?l[1]:p>=50?l[2]:l[3];}
 
 function render(){
-  var t=T();
-  analyze();
-  var dupSummary=computeDuplicates();
-  state.lastDups=dupSummary;
+  var t=T();analyze();var dupSummary=computeDuplicates();state.lastDups=dupSummary;
   var res=state.res,mapped=state.mapped,total=res.length,cellsTotal=total*mapped.length,filled=0;
   res.forEach(function(r){filled+=r.filled;});
   var score=cellsTotal?Math.round(filled/cellsTotal*100):0;
-
-  var client=($("clientName").value||"").trim();
-  var note=($("clientNote").value||"").trim();
+  var client=($("clientName").value||"").trim(),note=($("clientNote").value||"").trim();
   $("clientSummary").textContent=(client||note)?("Клієнт: "+(client||"—")+(note?" · Нотатка: "+note:"")):"";
   $("meta").textContent=state.name+" · "+total+" "+t.rowsWord+" · "+state.preset.toUpperCase()+(state.isDemo?" · DEMO":" · PRO");
-  animateScore(score);
-  $("scoreLbl").textContent=mapped.length?scoreLabel(score):t.noCols;
+  animateScore(score);$("scoreLbl").textContent=mapped.length?scoreLabel(score):t.noCols;
 
   $("fields").innerHTML=FIELDS.map(function(f){
     var lbl=t.fields[f.key];
     if(state.map[f.key]==="")return '<div class="f"><h3>'+esc(lbl)+'</h3><div class="v">–</div><small>'+esc(t.notMapped)+'</small></div>';
-    var ok=0,miss=0,inv=0;
-    res.forEach(function(r){var s=r.cells[f.key].st;if(s==="ok")ok++;else if(s==="missing")miss++;else inv++;});
+    var ok=0,miss=0,inv=0;res.forEach(function(r){var s=r.cells[f.key].st;if(s==="ok")ok++;else if(s==="missing")miss++;else inv++;});
     var p=total?Math.round((ok+inv)/total*100):0;
     return '<div class="f"><h3>'+esc(lbl)+'</h3><div class="v">'+p+'%</div><div class="meter"><i style="width:'+p+'%"></i></div><small>'+miss+' '+esc(t.missStat)+' · '+inv+' '+esc(t.invStat)+'</small></div>';
   }).join("");
@@ -983,48 +908,31 @@ function render(){
   var complete=res.filter(function(r){return r.status==="Complete";}).length;
   var review=res.filter(function(r){return r.status==="Needs review";}).length;
   var incomplete=res.filter(function(r){return r.status==="Incomplete";}).length;
-  var missCells=0,invCells=0;
-  res.forEach(function(r){FIELDS.forEach(function(f){var s=r.cells[f.key].st;if(s==="missing")missCells++;if(s==="invalid")invCells++;});});
-  var sumData=[
-    [complete,t.sumLabels[0]],[review,t.sumLabels[1]],[incomplete,t.sumLabels[2]],
-    [missCells+invCells,t.sumLabels[3]+" ("+missCells+" / "+invCells+")"]
-  ];
-  $("sum").innerHTML=sumData.map(function(x){return '<div class="card glass"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>';}).join("");
+  var missCells=0,invCells=0;res.forEach(function(r){FIELDS.forEach(function(f){var s=r.cells[f.key].st;if(s==="missing")missCells++;if(s==="invalid")invCells++;});});
+  $("sum").innerHTML=[[complete,t.sumLabels[0]],[review,t.sumLabels[1]],[incomplete,t.sumLabels[2]],[missCells+invCells,t.sumLabels[3]+" ("+missCells+" / "+invCells+")"]]
+    .map(function(x){return '<div class="card glass"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>';}).join("");
 
-  var uniqueDomains={};
-  res.forEach(function(r){var h=extractSiteHost(r.cells.website.raw)||getEmailDomain(r.cells.email.raw);if(h)uniqueDomains[h]=1;});
-  var removedCount=Math.max(0,(state.initialCount||total)-total);
-  var cpl=Math.max(1,Number($("costPerLead").value)||35);
+  var uniqueDomains={};res.forEach(function(r){var h=extractSiteHost(r.cells.website.raw)||getEmailDomain(r.cells.email.raw);if(h)uniqueDomains[h]=1;});
+  var removedCount=Math.max(0,(state.initialCount||total)-total),cpl=Math.max(1,Number($("costPerLead").value)||35);
   var badOrDup=res.filter(function(r){return r.status==="Incomplete"||(state.dupRows[r.n]&&state.dupRows[r.n].length);}).length;
   var savedRows=removedCount+badOrDup;
   $("savingsStats").innerHTML=[
-    ['<b>'+state.initialCount+' → '+total+'</b><span>До / Після (видалено: '+removedCount+')</span>'],
-    ['<b>'+Object.keys(uniqueDomains).length+'</b><span>Унікальних компаній/доменів</span>'],
-    ['<b>'+savedRows+'</b><span>Відсіяно сміття та дублів</span>'],
-    ['<b>'+(savedRows*cpl)+' грн</b><span>Оцінка економії бюджету</span>']
-  ].map(function(x){return '<div class="card glass">'+x[0]+x[1]+'</div>';}).join("");
+    '<b>'+state.initialCount+' → '+total+'</b><span>До / Після (видалено: '+removedCount+')</span>',
+    '<b>'+Object.keys(uniqueDomains).length+'</b><span>Унікальних компаній/доменів</span>',
+    '<b>'+savedRows+'</b><span>Відсіяно сміття та дублів</span>',
+    '<b>'+(savedRows*cpl)+' грн</b><span>Оцінка економії бюджету</span>'
+  ].map(function(x){return '<div class="card glass">'+x+'</div>';}).join("");
 
   var dupGroups=dupSummary.company.length+dupSummary.email.length+dupSummary.phone.length+dupSummary.website.length;
-  state.lastSummaryText=[
-    "LeadCheck: "+state.name+(client?" ("+client+")":""),
-    "Rows: "+total+" | Score: "+score+"% | Unique domains: "+Object.keys(uniqueDomains).length,
-    "Saved: "+savedRows+" (~"+(savedRows*cpl)+" UAH) | Dup groups: "+dupGroups
-  ].join("\n");
+  state.lastSummaryText="LeadCheck: "+state.name+(client?" ("+client+")":"")+"\nRows: "+total+" | Score: "+score+"% | Unique: "+Object.keys(uniqueDomains).length+"\nSaved: "+savedRows+" (~"+(savedRows*cpl)+" UAH) | Dup groups: "+dupGroups;
 
   $("map").innerHTML=FIELDS.map(function(f){
-    var lbl=t.fields[f.key];
-    var o='<option value="">'+esc(t.unmappedCell)+'</option>'+state.headers.map(function(h,i){return '<option value="'+i+'"'+(String(i)===state.map[f.key]?" selected":"")+'>'+esc(h||"#"+(i+1))+'</option>';}).join("");
+    var lbl=t.fields[f.key],o='<option value="">'+esc(t.unmappedCell)+'</option>'+state.headers.map(function(h,i){return '<option value="'+i+'"'+(String(i)===state.map[f.key]?" selected":"")+'>'+esc(h||"#"+(i+1))+'</option>';}).join("");
     return '<div><label for="m_'+f.key+'">'+esc(lbl)+'</label><select id="m_'+f.key+'" data-k="'+f.key+'">'+o+'</select></div>';
   }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("#map select"),function(s){
-    s.addEventListener("change",function(){state.map[s.getAttribute("data-k")]=s.value;render();});
-  });
-  $("presetResults").value=state.preset;
-  renderDuplicates(dupSummary);
-  renderTable();
+  Array.prototype.forEach.call(document.querySelectorAll("#map select"),function(s){s.addEventListener("change",function(){state.map[s.getAttribute("data-k")]=s.value;render();});});
+  $("presetResults").value=state.preset;renderDuplicates(dupSummary);renderTable();
 }
-
-function scoreLabel(p){var l=T().scoreLbl;return p>=90?l[0]:p>=75?l[1]:p>=50?l[2]:l[3];}
 
 function renderTable(){
   var t=T(),q=$("q").value.trim().toLowerCase(),f=$("flt").value;
@@ -1043,97 +951,77 @@ function renderTable(){
     var dupChips=(state.dupRows[r.n]||[]).map(function(k){return '<span class="chip warn">'+esc(t.dupPrefix+t.fields[k])+'</span>';}).join("");
     var issueChips=r.issues.map(function(i){return '<span class="chip '+i.c+'">'+esc(i.t)+'</span>';}).join("");
     var inputs=FIELDS.map(function(x){
-      var colIdx=+state.map[x.key];
-      var val=colIdx>=0?(r.rawRow[colIdx]||""):"";
+      var colIdx=+state.map[x.key],val=colIdx>=0?(r.rawRow[colIdx]||""):"";
       var badCls=r.cells[x.key].st==="invalid"?" bad-input":"";
       return '<td><input class="cell-edit'+badCls+'" data-row="'+(r.n-1)+'" data-col="'+colIdx+'" value="'+esc(val)+'" /></td>';
     }).join("");
-    return '<tr><td class="n">'+r.n+'</td>'+inputs+
-      '<td>'+(dupChips+issueChips||'<span class="miss">'+esc(t.noneIssue)+'</span>')+'</td>'+
-      '<td class="n">'+r.pct+'%</td><td><span class="chip '+cls+'">'+esc(t.status[r.status]||r.status)+'</span></td></tr>';
+    return '<tr><td class="n">'+r.n+'</td>'+inputs+'<td>'+(dupChips+issueChips||'<span class="miss">'+esc(t.noneIssue)+'</span>')+'</td><td class="n">'+r.pct+'%</td><td><span class="chip '+cls+'">'+esc(t.status[r.status]||r.status)+'</span></td></tr>';
   }).join("");
-
   Array.prototype.forEach.call(document.querySelectorAll(".cell-edit"),function(inp){
     inp.addEventListener("change",function(){
       var rIdx=+inp.getAttribute("data-row"),cIdx=+inp.getAttribute("data-col");
-      if(rIdx>=0&&cIdx>=0&&state.rows[rIdx]){
-        state.rows[rIdx][cIdx]=inp.value;
-        render();
-      }
+      if(rIdx>=0&&cIdx>=0&&state.rows[rIdx]){state.rows[rIdx][cIdx]=inp.value;render();}
     });
   });
-
   $("none").classList.toggle("hidden",list.length>0);
   $("count").textContent=list.length+" "+t.ofRows+" "+state.res.length+" "+t.rowsWord;
   $("cap").textContent=list.length>MAX_ROWS_SHOWN?MAX_ROWS_SHOWN+" / "+list.length:"";
 }
 
+function fixTypos(){
+  var mailCol=+state.map.email;if(mailCol<0)return;
+  var fixed=0;
+  state.rows.forEach(function(r){
+    var v=String(r[mailCol]||"").trim(),parts=v.split("@");
+    if(parts.length===2){var dom=parts[1].toLowerCase();if(DOMAIN_TYPOS[dom]){r[mailCol]=parts[0]+"@"+DOMAIN_TYPOS[dom];fixed++;}}
+  });
+  render();toast("Виправлено опечаток: "+fixed);
+}
+function copyCleanEmails(){
+  analyze();computeDuplicates();
+  var emails=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length)&&r.cells.email.raw;})
+    .map(function(r){return r.cells.email.raw;});
+  if(!emails.length){toast("Немає чистих email");return;}
+  copyText(emails.join("\n"));
+}
 function cleanTrashAndDuplicates(){
-  if(!state.rows.length)return;
-  analyze();
-  computeDuplicates();
+  if(!state.rows.length)return;analyze();computeDuplicates();
   var before=state.rows.length;
   state.rows=state.rows.filter(function(_,idx){
-    var r=state.res[idx];
-    var isDup=Boolean(state.dupRows[r.n]&&state.dupRows[r.n].length);
+    var r=state.res[idx],isDup=Boolean(state.dupRows[r.n]&&state.dupRows[r.n].length);
     return r.status!=="Incomplete"&&!isDup;
   });
-  render();
-  toast("Видалено рядків: "+(before-state.rows.length));
+  render();toast("Видалено рядків: "+(before-state.rows.length));
 }
 
 function renderDuplicates(results){
-  var t=T(),keys=["company","email","phone","website"];
-  results=results||computeDuplicates();
-  $("duplicateStats").innerHTML=keys.map(function(key){
-    return '<div class="card glass"><b>'+results[key].length+'</b><span>'+esc(t.fields[key]+' · '+t.dupGroups)+'</span></div>';
-  }).join("");
+  var t=T(),keys=["company","email","phone","website"];results=results||computeDuplicates();
+  $("duplicateStats").innerHTML=keys.map(function(key){return '<div class="card glass"><b>'+results[key].length+'</b><span>'+esc(t.fields[key]+' · '+t.dupGroups)+'</span></div>';}).join("");
   var html="";
   keys.forEach(function(key){
     if(!results[key].length)return;
     html+='<div style="margin-top:12px"><b>'+esc(t.fields[key])+'</b>';
-    results[key].forEach(function(item){
-      html+='<button type="button" class="dup-row-btn" data-dup="'+esc(item.value)+'"><span>'+esc(item.value)+'</span><small>'+esc(t.rowsLbl)+item.rows.join(", ")+'</small></button>';
-    });
+    results[key].forEach(function(item){html+='<button type="button" class="dup-row-btn" data-dup="'+esc(item.value)+'"><span>'+esc(item.value)+'</span><small>'+esc(t.rowsLbl)+item.rows.join(", ")+'</small></button>';});
     html+='</div>';
   });
   $("duplicateDetails").innerHTML=html||'<p style="color:var(--ok);margin:4px 0 0">'+esc(t.noDups)+'</p>';
   Array.prototype.forEach.call(document.querySelectorAll(".dup-row-btn"),function(btn){
-    btn.addEventListener("click",function(){
-      var val=btn.getAttribute("data-dup")||"";
-      $("q").value=val;$("flt").value="duplicates";renderTable();
-      toast(T().filteredByDup+val);
-      $("q").scrollIntoView({behavior:"smooth",block:"center"});
-    });
+    btn.addEventListener("click",function(){var val=btn.getAttribute("data-dup")||"";$("q").value=val;$("flt").value="duplicates";renderTable();toast(T().filteredByDup+val);});
   });
 }
 
-function csvCell(v){
-  v=String(v==null?"":v);
-  if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;
-  return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-}
+function csvCell(v){v=String(v==null?"":v);if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function saveCSV(lines,prefix){
   var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".csv";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
 function sourceHeaders(){return (state.headers&&state.headers.length)?state.headers.map(function(h,i){return h||"Column "+(i+1);}):["Company","Website","Phone","Email"];}
-function sourceRow(r){
-  if(r.rawRow&&r.rawRow.length){var cols=sourceHeaders();return cols.map(function(_,i){return r.rawRow[i]!=null?r.rawRow[i]:"";});}
-  return [r.cells.company.raw,r.cells.website.raw,r.cells.phone.raw,r.cells.email.raw];
-}
+function sourceRow(r){if(r.rawRow&&r.rawRow.length){var cols=sourceHeaders();return cols.map(function(_,i){return r.rawRow[i]!=null?r.rawRow[i]:"";});}return [r.cells.company.raw,r.cells.website.raw,r.cells.phone.raw,r.cells.email.raw];}
 function exportExcel(){
-  if(!requireProOrPay())return;
-  if(!window.XLSX){download();return;}
-  var t=T(),res=state.res||[],srcHead=sourceHeaders(),wb=XLSX.utils.book_new();
-  var wsSummary=XLSX.utils.aoa_to_sheet([
-    ["Client",($("clientName").value||"—")],["Note",($("clientNote").value||"—")],
-    ["File",state.name||"audit"],["Rows",res.length]
-  ]);
-  XLSX.utils.book_append_sheet(wb,wsSummary,"Summary");
+  if(!requireProOrPay())return;if(!window.XLSX){download();return;}
+  var res=state.res||[],srcHead=sourceHeaders(),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Client",($("clientName").value||"—")],["Note",($("clientNote").value||"—")],["File",state.name||"audit"],["Rows",res.length]]),"Summary");
   var auditRows=[["Row"].concat(srcHead,["Status","Issues"])];
   res.forEach(function(r){auditRows.push([r.n].concat(sourceRow(r),[r.status,r.issues.map(function(i){return i.t;}).join("; ")]));});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(auditRows),"Audit");
@@ -1143,78 +1031,51 @@ function exportExcel(){
   XLSX.writeFile(wb,"leadcheck-ua-"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 function download(){
-  if(!requireProOrPay())return;
-  var srcHead=sourceHeaders(),lines=[["Row"].concat(srcHead,["Status","Issues"]).map(csvCell).join(",")];
+  if(!requireProOrPay())return;var srcHead=sourceHeaders(),lines=[["Row"].concat(srcHead,["Status","Issues"]).map(csvCell).join(",")];
   state.res.forEach(function(r){lines.push([r.n].concat(sourceRow(r),[r.status,r.issues.map(function(i){return i.t;}).join("; ")]).map(csvCell).join(","));});
   saveCSV(lines,"leadcheck-report-ua");
 }
 function downloadClean(){
-  if(!requireProOrPay())return;
-  var cleanRows=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length);});
-  var lines=[sourceHeaders().map(csvCell).join(",")];
-  cleanRows.forEach(function(r){lines.push(sourceRow(r).map(csvCell).join(","));});
+  if(!requireProOrPay())return;var cleanRows=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length);});
+  var lines=[sourceHeaders().map(csvCell).join(",")];cleanRows.forEach(function(r){lines.push(sourceRow(r).map(csvCell).join(","));});
   saveCSV(lines,"leadcheck-clean-ua");
 }
 function downloadDups(){
-  if(!requireProOrPay())return;
-  var lines=[["Field","Normalized value","Rows"].map(csvCell).join(",")];
+  if(!requireProOrPay())return;var lines=[["Field","Normalized value","Rows"].map(csvCell).join(",")];
   ["company","email","phone","website"].forEach(function(k){(state.lastDups[k]||[]).forEach(function(item){lines.push([k,item.value,item.rows.join(" ")].map(csvCell).join(","));});});
   saveCSV(lines,"leadcheck-duplicates-ua");
-}
-function copySummary(){
-  var text=state.lastSummaryText;if(!text)return;
-  copyText(text);
 }
 
 function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch(e){return[];}}
 function saveHistory(entry){
-  try{
-    var list=loadHistory();list.unshift(entry);
-    localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,6)));
-    renderHistory();
-  }catch(e){}
+  try{var list=loadHistory();list.unshift(entry);localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,6)));renderHistory();}catch(e){}
 }
 function renderHistory(){
   var t=T(),list=loadHistory(),box=$("historyBox"),wrap=$("historyList");
-  if(!list.length){box.classList.add("hidden");return;}
-  box.classList.remove("hidden");
-  wrap.innerHTML=list.map(function(x){
-    return '<div class="hist-item"><b>'+esc(x.client||x.name)+'</b><small>'+esc(x.name)+' · '+x.score+'% · '+x.rows+' '+esc(t.rowsWord)+'</small></div>';
-  }).join("");
+  if(!list.length){box.classList.add("hidden");return;}box.classList.remove("hidden");
+  wrap.innerHTML=list.map(function(x){return '<div class="hist-item"><b>'+esc(x.client||x.name)+'</b><small>'+esc(x.name)+' · '+x.score+'% · '+x.rows+' '+esc(t.rowsWord)+'</small></div>';}).join("");
 }
 
 function showError(m){var e=$("error");e.textContent=m;e.classList.toggle("hidden",!m);}
 function load(text,name,isDemo){
   if(!isDemo&&!requireProOrPay())return;
-  var now=Date.now();
-  if(now-state.lastLoadAt<COOLDOWN_MS){showError(T().cooldownMsg);return;}
-  state.lastLoadAt=now;
-  var rows=parseCSV(text);
-  if(rows.length<2){showError("CSV < 2 rows");return;}
+  var now=Date.now();if(now-state.lastLoadAt<COOLDOWN_MS){showError(T().cooldownMsg);return;}state.lastLoadAt=now;
+  var rows=parseCSV(text);if(rows.length<2){showError("CSV < 2 rows");return;}
   if(rows.length-1>MAX_ROWS_TOTAL){showError(T().tooManyRows);return;}
   var headers=rows[0].slice(0,MAX_COLS).map(function(h){return String(h||"").trim();});
   state.name=sanitizeName(name);state.headers=headers;state.isDemo=Boolean(isDemo);
-  var n=headers.length;
-  state.rows=rows.slice(1).map(function(r){var copy=r.slice(0,n);while(copy.length<n)copy.push("");return copy;});
-  state.initialCount=state.rows.length;
-  state.map=autoMap(headers);
+  var n=headers.length;state.rows=rows.slice(1).map(function(r){var copy=r.slice(0,n);while(copy.length<n)copy.push("");return copy;});
+  state.initialCount=state.rows.length;state.map=autoMap(headers);
   if(FIELDS.every(function(f){return state.map[f.key]==="";})){showError("No matching columns");return;}
-  showError("");
-  $("pasteBox").classList.add("hidden");
-  $("q").value="";$("flt").value="all";
-  $("intro").classList.add("hidden");$("results").classList.remove("hidden");
-  render();window.scrollTo({top:0,behavior:"smooth"});
-  var total=state.res.length,filled=0;
-  state.res.forEach(function(r){filled+=r.filled;});
+  showError("");$("pasteBox").classList.add("hidden");$("q").value="";$("flt").value="all";
+  $("intro").classList.add("hidden");$("results").classList.remove("hidden");render();window.scrollTo({top:0,behavior:"smooth"});
+  var total=state.res.length,filled=0;state.res.forEach(function(r){filled+=r.filled;});
   var score=(total*state.mapped.length)?Math.round(filled/(total*state.mapped.length)*100):0;
   saveHistory({name:state.name,client:($("clientName").value||"").trim(),rows:total,score:score,ts:nowKyivMs()});
 }
 function readFile(file){
-  if(!file)return;
-  if(file.size>MAX_BYTES){showError("> 25 MB");return;}
-  var rd=new FileReader();
-  rd.onload=function(){load(String(rd.result),file.name,false);};
-  rd.readAsText(file);
+  if(!file)return;if(file.size>MAX_BYTES){showError("> 25 MB");return;}
+  var rd=new FileReader();rd.onload=function(){load(String(rd.result),file.name,false);};rd.readAsText(file);
 }
 
 var SAMPLE='Компанія,Сайт,Телефон,Пошта\n'+
@@ -1228,8 +1089,7 @@ var SAMPLE='Компанія,Сайт,Телефон,Пошта\n'+
 'Тест Лід,,,\n';
 
 document.addEventListener("pointerdown",function(e){
-  var btn=e.target.closest&&e.target.closest(".btn,.nav-seg button,button");
-  if(!btn)return;
+  var btn=e.target.closest&&e.target.closest(".btn,.nav-seg button,button");if(!btn)return;
   var r=btn.getBoundingClientRect(),wave=document.createElement("span");
   wave.className="ripple-wave";wave.style.left=(e.clientX-r.left)+"px";wave.style.top=(e.clientY-r.top)+"px";
   btn.appendChild(wave);setTimeout(function(){if(wave.parentNode)wave.parentNode.removeChild(wave);},520);
@@ -1237,6 +1097,7 @@ document.addEventListener("pointerdown",function(e){
 
 $("logoHome").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("");renderHistory();});
 Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"),function(b){b.addEventListener("click",function(){state.lang=b.getAttribute("data-lang");applyLang();});});
+$("themeToggleBtn").addEventListener("click",function(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
 $("openPayBtn").addEventListener("click",function(){openModal("pay");});
 $("openPromoTabBtn").addEventListener("click",function(){openModal("promo");});
 $("tabPay").addEventListener("click",function(){openModal("pay");});
@@ -1254,24 +1115,18 @@ var drop=$("drop");
 drop.addEventListener("drop",function(e){if(!requireProOrPay())return;readFile(e.dataTransfer.files[0]);});
 
 $("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads-ua.csv",true);});
-$("togglePaste").addEventListener("click",function(){
-  if(!requireProOrPay())return;
-  $("pasteBox").classList.toggle("hidden");
-  if(!$("pasteBox").classList.contains("hidden"))$("pasteInput").focus();
-});
+$("togglePaste").addEventListener("click",function(){if(!requireProOrPay())return;$("pasteBox").classList.toggle("hidden");if(!$("pasteBox").classList.contains("hidden"))$("pasteInput").focus();});
 $("closePaste").addEventListener("click",function(){$("pasteBox").classList.add("hidden");showError("");});
-$("runPaste").addEventListener("click",function(){
-  if(!requireProOrPay())return;
-  var txt=$("pasteInput").value.trim();
-  if(!txt){showError(T().pasteEmpty);return;}
-  load(txt,"pasted-leads-ua.csv",false);
-});
+$("runPaste").addEventListener("click",function(){if(!requireProOrPay())return;var txt=$("pasteInput").value.trim();if(!txt){showError(T().pasteEmpty);return;}load(txt,"pasted-leads-ua.csv",false);});
+
+$("fixTyposBtn").addEventListener("click",fixTypos);
+$("copyCleanEmailsBtn").addEventListener("click",copyCleanEmails);
 $("cleanTrashBtn").addEventListener("click",cleanTrashAndDuplicates);
 $("downloadExcel").addEventListener("click",exportExcel);
 $("download").addEventListener("click",download);
 $("downloadClean").addEventListener("click",downloadClean);
 $("downloadDups").addEventListener("click",downloadDups);
-$("copySummary").addEventListener("click",copySummary);
+$("copySummary").addEventListener("click",function(){copyText(state.lastSummaryText);});
 $("printReport").addEventListener("click",function(){if(requireProOrPay())window.print();});
 $("clearHistory").addEventListener("click",function(){try{localStorage.removeItem(HISTORY_KEY);}catch(e){}renderHistory();});
 $("reset").addEventListener("click",function(){$("results").classList.add("hidden");$("intro").classList.remove("hidden");showError("");renderHistory();});
@@ -1281,14 +1136,12 @@ $("costPerLead").addEventListener("input",function(){if(!$("results").classList.
 $("presetIntro").addEventListener("change",function(e){state.preset=e.target.value;$("presetResults").value=state.preset;});
 $("presetResults").addEventListener("change",function(e){state.preset=e.target.value;$("presetIntro").value=state.preset;render();});
 
+try{applyTheme(localStorage.getItem(THEME_KEY)||"dark");}catch(e){applyTheme("dark");}
 syncAdminFlagFromUrl();
 renderPaymentDetails();
 applyLang();
-setInterval(function(){
-  $("kyivClock").textContent=formatKyivClock();
-  refreshPlanUI();
-},1000);
 $("kyivClock").textContent=formatKyivClock();
+setInterval(function(){$("kyivClock").textContent=formatKyivClock();refreshPlanUI();},1000);
 })();
 </script>
 </body>
