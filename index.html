@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
-<title>LeadCheck – CSV lead data audit</title>
+<title>LeadCheck – Аудит CSV баз лідів</title>
 <meta name="color-scheme" content="dark">
 <style>
 :root{
@@ -36,7 +36,7 @@ body{
     radial-gradient(720px 520px at 50% 108%, rgba(52,211,153,.12), transparent 65%),
     linear-gradient(180deg,#060911 0%,#0b1020 55%,#060910 100%);
   color:var(--ink);
-  font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Arial,sans-serif;
   overflow-x:hidden;
 }
 button,input,select,textarea{font:inherit;color:inherit}
@@ -234,79 +234,80 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
     LeadCheck
   </button>
   <div class="nav-seg" role="group" aria-label="Language switcher">
-    <button type="button" data-lang="en" class="active">EN</button>
+    <button type="button" data-lang="uk" class="active">UA</button>
+    <button type="button" data-lang="en">EN</button>
     <button type="button" data-lang="ru">RU</button>
-    <button type="button" data-lang="zh">中文</button>
   </div>
-  <div class="tag" id="badgePrivacy">Client-side · Zero upload</div>
+  <div class="tag" id="badgePrivacy">Локально · Без завантаження</div>
 </div></header>
 
 <main>
   <section id="intro" class="hero glass">
-    <div class="pill"><i></i><span id="badgeHygiene">CSV Hygiene</span></div>
-    <h1 id="heroTitle">Check your lead list before you use it</h1>
-    <p class="lead" id="heroLead">Upload a CSV and LeadCheck detects missing fields, malformed contacts, email typos, free/disposable emails and cross-row duplicates.</p>
+    <div class="pill"><i></i><span id="badgeHygiene">Гігієна CSV</span></div>
+    <h1 id="heroTitle">Перевіряйте базу лідів до запуску</h1>
+    <p class="lead" id="heroLead">Завантажте CSV — LeadCheck знайде пропуски, биті контакти, одруківки в поштах, безкоштовні домени та дублікати з урахуванням ТОВ / ФОП.</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".csv,text/csv,text/plain">
-      <strong id="dropTitle">Drop a CSV file here, or select one</strong>
-      <span id="dropSub">Needs a header row. Works with commas, semicolons or tabs.</span>
+      <strong id="dropTitle">Перетягніть CSV-файл сюди або оберіть його</strong>
+      <span id="dropSub">Потрібен рядок заголовків. Підтримка ком, крапок з комою та табуляції.</span>
     </label>
     <div class="row">
-      <button class="btn" id="sample" type="button">Try sample data</button>
-      <button class="btn alt" id="togglePaste" type="button">Paste CSV text</button>
+      <button class="btn" id="sample" type="button">Тестові дані (UA)</button>
+      <button class="btn alt" id="togglePaste" type="button">Вставити CSV текстом</button>
       <select id="presetIntro" aria-label="Validation preset" style="width:auto">
-        <option value="us">Preset: US / North America</option>
-        <option value="intl">Preset: International</option>
+        <option value="ua">Пресет: Україна (+380)</option>
+        <option value="us">Пресет: США / Пн. Америка</option>
+        <option value="intl">Пресет: Міжнародний</option>
       </select>
     </div>
     <div class="paste-box glass hidden" id="pasteBox">
-      <textarea id="pasteInput" maxlength="2000000" placeholder="Company Name,Website,Phone,Email&#10;Acme Corp,https://acme.com,(555) 123-4567,hello@acme.com"></textarea>
+      <textarea id="pasteInput" maxlength="2000000" placeholder="Компанія,Сайт,Телефон,Пошта&#10;ТОВ Альфа,https://alfa.ua,+380 67 123 45 67,info@alfa.ua"></textarea>
       <div class="row" style="margin-top:10px">
-        <button class="btn" id="runPaste" type="button">Audit pasted CSV</button>
-        <button class="btn alt" id="closePaste" type="button">Cancel</button>
+        <button class="btn" id="runPaste" type="button">Перевірити вставлений CSV</button>
+        <button class="btn alt" id="closePaste" type="button">Закрити</button>
       </div>
     </div>
     <div class="err hidden" id="error" role="alert"></div>
 
     <div class="pricing">
       <div class="tier glass">
-        <h4 id="t1Name">Starter</h4>
-        <div class="price">$0</div>
-        <ul id="t1List"><li>Browser CSV audit</li><li>Duplicate detection</li><li>Clean CSV export</li></ul>
+        <h4 id="t1Name">Старт</h4>
+        <div class="price">0 грн</div>
+        <ul id="t1List"><li>Аудит CSV у браузері</li><li>Пошук дублікатів</li><li>Експорт чистої бази</li></ul>
       </div>
       <div class="tier pro glass">
         <h4 id="t2Name">Pro</h4>
-        <div class="price">$49/mo</div>
-        <ul id="t2List"><li>Duplicates CSV export</li><li>Client PDF/Print report</li><li>Multi-region presets</li></ul>
+        <div class="price">1 490 грн/міс</div>
+        <ul id="t2List"><li>CSV дублікатів</li><li>Звіт на друк / PDF</li><li>Пресет UA (+380) та світ</li></ul>
       </div>
       <div class="tier glass">
-        <h4 id="t3Name">Team</h4>
-        <div class="price">$199/mo</div>
-        <ul id="t3List"><li>All source columns kept</li><li>Custom validation rules</li><li>Priority support</li></ul>
+        <h4 id="t3Name">Команда</h4>
+        <div class="price">4 990 грн/міс</div>
+        <ul id="t3List"><li>Усі колонки в експорті</li><li>Нормалізація ТОВ / ФОП</li><li>Пріоритетна підтримка</li></ul>
       </div>
     </div>
 
     <div class="history" id="historyBox">
       <div class="history-head">
-        <h3 id="histTitle">Recent audits (local)</h3>
-        <button class="btn alt" id="clearHistory" type="button" style="min-height:34px;padding:6px 12px;font-size:12px">Clear history</button>
+        <h3 id="histTitle">Останні перевірки (локально)</h3>
+        <button class="btn alt" id="clearHistory" type="button" style="min-height:34px;padding:6px 12px;font-size:12px">Очистити історію</button>
       </div>
       <div class="hist-list" id="historyList"></div>
     </div>
-    <p class="note" id="heroNote">LeadCheck tests format and duplicates locally in your browser. It does not ping domains, phones or mailboxes.</p>
+    <p class="note" id="heroNote">Перевірка форматів і дублів відбувається локально у браузері. Домени, телефони та скриньки не пінгуються.</p>
   </section>
 
   <section id="results" class="hidden" aria-live="polite">
     <div class="top">
-      <div><h2 id="resTitle">Audit results</h2><p id="meta"></p></div>
+      <div><h2 id="resTitle">Результати аудиту</h2><p id="meta"></p></div>
       <div class="row" style="margin:0">
-        <button class="btn" id="downloadExcel" type="button">Export Excel (.xlsx)</button>
-        <button class="btn alt" id="download" type="button">Download report (CSV)</button>
-        <button class="btn alt" id="downloadClean" type="button">Download clean CSV</button>
-        <button class="btn alt" id="downloadDups" type="button">Download duplicates CSV</button>
-        <button class="btn alt" id="copySummary" type="button">Copy summary</button>
-        <button class="btn alt" id="printReport" type="button">Print report</button>
-        <button class="btn alt" id="reset" type="button">Check another file</button>
+        <button class="btn" id="downloadExcel" type="button">Експорт Excel (.xlsx)</button>
+        <button class="btn alt" id="download" type="button">Звіт (CSV)</button>
+        <button class="btn alt" id="downloadClean" type="button">Чиста база (CSV)</button>
+        <button class="btn alt" id="downloadDups" type="button">Дублікати (CSV)</button>
+        <button class="btn alt" id="copySummary" type="button">Копіювати підсумок</button>
+        <button class="btn alt" id="printReport" type="button">Друк / PDF</button>
+        <button class="btn alt" id="reset" type="button">Інший файл</button>
       </div>
     </div>
 
@@ -318,7 +319,7 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
         </div>
         <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
         <div class="gauge-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-        <div class="sub" id="scoreSub">Share of cells filled in</div>
+        <div class="sub" id="scoreSub">Частка заповнених комірок</div>
       </div>
       <div class="card glass"><div class="fields" id="fields"></div></div>
     </div>
@@ -326,46 +327,47 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
     <div class="sum" id="sum"></div>
 
     <div class="card glass" id="duplicates" style="margin-bottom:16px">
-      <h3 id="dupTitle" style="color:#fff;margin:0 0 12px;letter-spacing:-.01em">Duplicate Detection</h3>
+      <h3 id="dupTitle" style="color:#fff;margin:0 0 12px;letter-spacing:-.01em">Пошук дублікатів</h3>
       <div class="sum" id="duplicateStats">
-        <div class="card glass"><b>0</b><span>Companies</span></div>
-        <div class="card glass"><b>0</b><span>Emails</span></div>
-        <div class="card glass"><b>0</b><span>Phones</span></div>
-        <div class="card glass"><b>0</b><span>Websites</span></div>
+        <div class="card glass"><b>0</b><span>Компанії</span></div>
+        <div class="card glass"><b>0</b><span>Пошти</span></div>
+        <div class="card glass"><b>0</b><span>Телефони</span></div>
+        <div class="card glass"><b>0</b><span>Сайти</span></div>
       </div>
       <div id="duplicateDetails"></div>
     </div>
 
     <div class="card glass" style="margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-        <div id="mapTitle" style="font-weight:600;color:#fff">Column mapping &amp; rules</div>
+        <div id="mapTitle" style="font-weight:600;color:#fff">Зіставлення колонок і правила</div>
         <select id="presetResults" aria-label="Validation preset" style="width:auto">
-          <option value="us">Preset: US / North America</option>
-          <option value="intl">Preset: International</option>
+          <option value="ua">Пресет: Україна (+380)</option>
+          <option value="us">Пресет: США / Пн. Америка</option>
+          <option value="intl">Пресет: Міжнародний</option>
         </select>
       </div>
       <div class="map" id="map"></div>
-      <div class="tag" id="mapNote" style="font-size:13px">Columns are matched by header name. Adjust any column if auto-detection needs refinement.</div>
+      <div class="tag" id="mapNote" style="font-size:13px">Колонки визначаються за заголовками. За потреби змініть вибір вручну.</div>
     </div>
 
     <div class="tools">
-      <input type="search" id="q" maxlength="200" placeholder="Search company, website, phone or email" aria-label="Search rows">
+      <input type="search" id="q" maxlength="200" placeholder="Пошук за компанією, сайтом, телефоном або поштою" aria-label="Search rows">
       <select id="flt" aria-label="Filter rows">
-        <option value="all">All rows</option>
-        <option value="issues">Rows with issues</option>
-        <option value="duplicates">Duplicates only</option>
-        <option value="missing">Missing values</option>
-        <option value="invalid">Invalid format</option>
-        <option value="clean">Complete rows</option>
+        <option value="all">Усі рядки</option>
+        <option value="issues">З проблемами</option>
+        <option value="duplicates">Лише дублікати</option>
+        <option value="missing">Пропуски</option>
+        <option value="invalid">Невірний формат</option>
+        <option value="clean">Повні рядки</option>
       </select>
       <div class="count" id="count"></div>
     </div>
     <div class="wrap">
       <table>
-        <thead><tr id="theadRow"><th>#</th><th>Company</th><th>Website</th><th>Phone</th><th>Email</th><th>Issues</th><th>Filled</th><th>Status</th></tr></thead>
+        <thead><tr id="theadRow"><th>#</th><th>Компанія</th><th>Сайт</th><th>Телефон</th><th>Пошта</th><th>Проблеми</th><th>Заповнено</th><th>Статус</th></tr></thead>
         <tbody id="body"></tbody>
       </table>
-      <div class="empty hidden" id="none">No rows match this filter.</div>
+      <div class="empty hidden" id="none">Немає рядків під цей фільтр.</div>
     </div>
     <p class="note" id="cap"></p>
   </section>
@@ -376,6 +378,45 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
 (function(){
 "use strict";
 var I18N={
+  uk:{
+    lang:"uk",
+    badgePrivacy:"Локально · Без завантаження",
+    badgeHygiene:"Гігієна CSV",
+    heroTitle:"Перевіряйте базу лідів до запуску",
+    heroLead:"Завантажте CSV — LeadCheck знайде пропуски, биті контакти, одруківки в поштах, безкоштовні домени та дублікати з урахуванням ТОВ / ФОП.",
+    dropTitle:"Перетягніть CSV-файл сюди або оберіть його",
+    dropSub:"Потрібен рядок заголовків. Підтримка ком, крапок з комою та табуляції.",
+    sample:"Тестові дані (UA)",
+    togglePaste:"Вставити CSV текстом",
+    runPaste:"Перевірити вставлений CSV",
+    closePaste:"Закрити",
+    pasteEmpty:"Спочатку вставте CSV із рядком заголовків.",
+    presetUA:"Пресет: Україна (+380)",
+    presetUS:"Пресет: США / Пн. Америка",
+    presetIntl:"Пресет: Міжнародний",
+    heroNote:"Перевірка форматів і дублів відбувається локально у браузері. Домени, телефони та скриньки не пінгуються.",
+    t1Name:"Старт",t2Name:"Pro",t3Name:"Команда",
+    t1:["Аудит CSV у браузері","Пошук дублікатів","Експорт чистої бази"],
+    t2:["CSV дублікатів","Звіт на друк / PDF","Пресет UA (+380) та світ"],
+    t3:["Усі колонки в експорті","Нормалізація ТОВ / ФОП","Пріоритетна підтримка"],
+    histTitle:"Останні перевірки (локально)",clearHistory:"Очистити історію",
+    resTitle:"Результати аудиту",downloadExcel:"Експорт Excel (.xlsx)",download:"Звіт (CSV)",downloadClean:"Чиста база (CSV)",
+    downloadDups:"Дублікати (CSV)",copySummary:"Копіювати підсумок",copied:"Скопійовано!",printReport:"Друк / PDF",reset:"Інший файл",
+    scoreSub:"Частка заповнених комірок",scoreLbl:["Відмінна повнота","Добра повнота","Потрібне доопрацювання","Переважно не заповнено"],noCols:"Немає збігів колонок",
+    notMapped:"Колонку не зіставлено",missStat:"пропущено",invStat:"невірний формат",
+    sumLabels:["Повні рядки","На перевірку","Неповні рядки","Комірок до виправлення"],
+    dupTitle:"Пошук дублікатів",dupGroups:"груп дублів",noDups:"Дублікатів не знайдено.",rowsLbl:"Рядки: ",
+    mapTitle:"Зіставлення колонок і правила",mapNote:"Колонки визначаються за заголовками. За потреби змініть вибір вручну.",
+    searchPh:"Пошук за компанією, сайтом, телефоном або поштою",
+    flt:["Усі рядки","З проблемами","Лише дублікати","Пропуски","Невірний формат","Повні рядки"],
+    th:["#","Компанія","Сайт","Телефон","Пошта","Проблеми","Заповнено","Статус"],
+    none:"Немає рядків під цей фільтр.",ofRows:"з",rowsWord:"рядків",
+    fields:{company:"Компанія",website:"Сайт",phone:"Телефон",email:"Пошта"},
+    status:{Complete:"Готово","Needs review":"Перевірити",Incomplete:"Неповна"},
+    missingCell:"Пусто",unmappedCell:"Не задано",noneIssue:"Немає",
+    freeEmail:"Безкоштовна/тимчасова пошта",typoPrefix:"Одруківка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": невірний формат",
+    filteredByDup:"Фільтр за дублем: ",tooManyRows:"Перевищено ліміт 50 000 рядків.",cooldownMsg:"Зачекайте мить перед наступною перевіркою."
+  },
   en:{
     lang:"en",
     badgePrivacy:"Client-side · Zero upload",
@@ -384,18 +425,19 @@ var I18N={
     heroLead:"Upload a CSV and LeadCheck detects missing fields, malformed contacts, email typos, free/disposable emails and cross-row duplicates.",
     dropTitle:"Drop a CSV file here, or select one",
     dropSub:"Needs a header row. Works with commas, semicolons or tabs.",
-    sample:"Try sample data",
+    sample:"Sample data (UA)",
     togglePaste:"Paste CSV text",
     runPaste:"Audit pasted CSV",
     closePaste:"Cancel",
     pasteEmpty:"Paste CSV data with a header row first.",
+    presetUA:"Preset: Ukraine (+380)",
     presetUS:"Preset: US / North America",
     presetIntl:"Preset: International",
     heroNote:"LeadCheck tests format and duplicates locally in your browser. It does not ping domains, phones or mailboxes.",
     t1Name:"Starter",t2Name:"Pro",t3Name:"Team",
     t1:["Browser CSV audit","Duplicate detection","Clean CSV export"],
-    t2:["Duplicates CSV export","Client PDF/Print report","Multi-region presets"],
-    t3:["All source columns kept","Custom validation rules","Priority support"],
+    t2:["Duplicates CSV export","Client PDF/Print report","UA (+380) & global presets"],
+    t3:["All source columns kept","Legal entity normalization","Priority support"],
     histTitle:"Recent audits (local)",clearHistory:"Clear history",
     resTitle:"Audit results",downloadExcel:"Export Excel (.xlsx)",download:"Download report (CSV)",downloadClean:"Download clean CSV",
     downloadDups:"Download duplicates CSV",copySummary:"Copy summary",copied:"Copied!",printReport:"Print report",reset:"Check another file",
@@ -418,25 +460,26 @@ var I18N={
     lang:"ru",
     badgePrivacy:"В браузере · Без загрузки",
     badgeHygiene:"Гигиена CSV",
-    heroTitle:"Проверяйте базу лидов до запуска рассылки",
-    heroLead:"Загрузите CSV — LeadCheck найдёт пропуски, битые контакты, опечатки в почтах, бесплатные домены и дубликаты строк.",
+    heroTitle:"Проверяйте базу лидов до запуска",
+    heroLead:"Загрузите CSV — LeadCheck найдёт пропуски, битые контакты, опечатки в почтах, бесплатные домены и дубликаты с учётом ТОВ / ФОП.",
     dropTitle:"Перетащите CSV-файл сюда или выберите его",
     dropSub:"Нужна строка заголовков. Поддержка запятых, точек с запятой и табуляции.",
-    sample:"Тестовые данные",
+    sample:"Тестовые данные (UA)",
     togglePaste:"Вставить CSV текстом",
     runPaste:"Проверить вставленный CSV",
     closePaste:"Закрыть",
     pasteEmpty:"Сначала вставьте CSV со строкой заголовков.",
-    presetUS:"Пресет: США / Северная Америка",
+    presetUA:"Пресет: Украина (+380)",
+    presetUS:"Пресет: США / Сев. Америка",
     presetIntl:"Пресет: Международный",
-    heroNote:"Проверка и поиск дублей выполняются локально в браузере. Домены, телефоны и ящики не пингуются.",
+    heroNote:"Проверка форматов и дублей выполняется локально в браузере. Домены, телефоны и ящики не пингуются.",
     t1Name:"Старт",t2Name:"Pro",t3Name:"Команда",
     t1:["Аудит CSV в браузере","Поиск дубликатов","Экспорт чистой базы"],
-    t2:["CSV дубликатов","Отчёт на печать/PDF","Региональные пресеты"],
-    t3:["Все колонки в экспорте","Правила проверки","Приоритетная поддержка"],
+    t2:["CSV дубликатов","Отчёт на печать / PDF","Пресет UA (+380) и мир"],
+    t3:["Все колонки в экспорте","Нормализация ТОВ / ФОП","Приоритетная поддержка"],
     histTitle:"Недавние проверки (локально)",clearHistory:"Очистить историю",
-    resTitle:"Результаты аудита",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Скачать отчёт (CSV)",downloadClean:"Скачать чистую базу",
-    downloadDups:"Скачать дубликаты (CSV)",copySummary:"Копировать сводку",copied:"Скопировано!",printReport:"Печать / PDF",reset:"Проверить другой файл",
+    resTitle:"Результаты аудита",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Отчёт (CSV)",downloadClean:"Чистая база (CSV)",
+    downloadDups:"Дубликаты (CSV)",copySummary:"Копировать сводку",copied:"Скопировано!",printReport:"Печать / PDF",reset:"Другой файл",
     scoreSub:"Доля заполненных ячеек",scoreLbl:["Отличная полнота","Хорошая полнота","Нужна доработка","В основном не заполнено"],noCols:"Нет совпадающих колонок",
     notMapped:"Колонка не сопоставлена",missStat:"пропущено",invStat:"неверный формат",
     sumLabels:["Полные строки","На проверку","Неполные строки","Ячеек к исправлению"],
@@ -449,72 +492,36 @@ var I18N={
     fields:{company:"Компания",website:"Сайт",phone:"Телефон",email:"Email"},
     status:{Complete:"Готово","Needs review":"Проверить",Incomplete:"Неполная"},
     missingCell:"Пусто",unmappedCell:"Не задано",noneIssue:"Нет",
-    freeEmail:"Бесплатный/одноразовый email",typoPrefix:"Опечатка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": неверный формат",
+    freeEmail:"Бесплатная/одноразовая почта",typoPrefix:"Опечатка? ",dupPrefix:"Дубль: ",missingIssue:": пусто",invalidIssue:": неверный формат",
     filteredByDup:"Фильтр по дублю: ",tooManyRows:"Превышен лимит 50 000 строк.",cooldownMsg:"Подождите секунду перед следующей проверкой."
-  },
-  zh:{
-    lang:"zh-CN",
-    badgePrivacy:"本地运行 · 零上传",
-    badgeHygiene:"CSV 清洗",
-    heroTitle:"在投放前先清洗你的线索名单",
-    heroLead:"上传 CSV 后，LeadCheck 会自动检测缺失字段、格式错误、邮箱拼写错误、免费/临时邮箱以及跨行重复。",
-    dropTitle:"拖放 CSV 文件到此处，或点击选择",
-    dropSub:"需要表头行，支持逗号、分号或制表符分隔。",
-    sample:"试用示例数据",
-    togglePaste:"粘贴 CSV 文本",
-    runPaste:"审计粘贴的 CSV",
-    closePaste:"取消",
-    pasteEmpty:"请先粘贴包含表头的 CSV 数据。",
-    presetUS:"规则：北美 / 美国",
-    presetIntl:"规则：国际通用",
-    heroNote:"格式校验与去重均在浏览器本地完成，不会向外部服务器上传数据。",
-    t1Name:"入门版",t2Name:"专业版",t3Name:"团队版",
-    t1:["浏览器 CSV 审计","重复数据检测","导出干净 CSV"],
-    t2:["导出重复名单 CSV","客户打印/PDF 报告","多地区校验规则"],
-    t3:["保留全部原始列","自定义校验规则","优先支持"],
-    histTitle:"最近审计（本地）",clearHistory:"清空历史",
-    resTitle:"审计结果",downloadExcel:"导出 Excel (.xlsx)",download:"下载报告 (CSV)",downloadClean:"下载干净名单",
-    downloadDups:"下载重复名单 (CSV)",copySummary:"复制摘要",copied:"已复制！",printReport:"打印报告",reset:"检查其他文件",
-    scoreSub:"已填写单元格占比",scoreLbl:["完整度极佳","完整度良好","需要完善","大部分缺失"],noCols:"未匹配到列",
-    notMapped:"未映射列",missStat:"缺失",invStat:"格式错误",
-    sumLabels:["完整行","待复核行","不完整行","待修复单元格"],
-    dupTitle:"重复检测",dupGroups:"个重复分组",noDups:"未发现重复项。",rowsLbl:"行号：",
-    mapTitle:"列映射与规则",mapNote:"按表头自动匹配，如有偏差可手动调整。",
-    searchPh:"搜索公司、网站、电话或邮箱",
-    flt:["全部行","有问题行","仅重复行","缺失值","格式错误","完整行"],
-    th:["#","公司","网站","电话","邮箱","问题","填写率","状态"],
-    none:"没有符合筛选条件的行。",ofRows:"/",rowsWord:"行",
-    fields:{company:"公司名称",website:"网站",phone:"电话",email:"邮箱"},
-    status:{Complete:"完整","Needs review":"待复核",Incomplete:"不完整"},
-    missingCell:"缺失",unmappedCell:"未映射",noneIssue:"无",
-    freeEmail:"免费/临时邮箱",typoPrefix:"疑似拼写错误：",dupPrefix:"重复：",missingIssue:"：缺失",invalidIssue:"：格式错误",
-    filteredByDup:"已按重复项筛选：",tooManyRows:"超过 50,000 行上限。",cooldownMsg:"请稍后再试一次审计。"
   }
 };
 
 var FIELDS=[
- {key:"company",re:/^(company|business|organi[sz]ation|account|firm|name|公司|企业)/i},
- {key:"website",re:/(web ?site|url|domain|site|web|网址|网站)/i},
- {key:"phone",re:/(phone|\btel|mobile|cell|电话|手机)/i},
- {key:"email",re:/e-?mail|邮箱|邮件/i}
+ {key:"company",re:/^(company|business|organi[sz]ation|account|firm|name|компані|назва|фоп|тов|пп|прат|компания|公司|企业)/i},
+ {key:"website",re:/(web ?site|url|domain|site|web|сайт|домен|веб|网址|网站)/i},
+ {key:"phone",re:/(phone|\btel|mobile|cell|тел|телефон|моб|контакт|номер|电话|手机)/i},
+ {key:"email",re:/(e-?mail|пошта|почта|мейл|邮箱|邮件)/i}
 ];
 var FREE_DOMAINS={
   "gmail.com":1,"googlemail.com":1,"yahoo.com":1,"hotmail.com":1,"outlook.com":1,
   "live.com":1,"msn.com":1,"icloud.com":1,"aol.com":1,"proton.me":1,"protonmail.com":1,
+  "ukr.net":1,"i.ua":1,"meta.ua":1,"bigmir.net":1,"mail.ua":1,
   "mail.ru":1,"yandex.ru":1,"gmx.com":1,"zoho.com":1,"qq.com":1,"163.com":1,
   "tempmail.com":1,"guerrillamail.com":1,"10minutemail.com":1,"mailinator.com":1,"yopmail.com":1
 };
 var DOMAIN_TYPOS={
   "gmial.com":"gmail.com","gamil.com":"gmail.com","gmai.com":"gmail.com","gmail.co":"gmail.com",
+  "ukr.ne":"ukr.net","urk.net":"ukr.net","i.u":"i.ua","meta.u":"meta.ua",
   "yaho.com":"yahoo.com","yahooo.com":"yahoo.com","ymail.co":"ymail.com",
   "outlok.com":"outlook.com","outloo.com":"outlook.com","hotmal.com":"hotmail.com","hotmial.com":"hotmail.com",
   "iclod.com":"icloud.com","icloud.co":"icloud.com","mail.r":"mail.ru","yandex.r":"yandex.ru"
 };
-var HISTORY_KEY="leadcheck_history_v1";
+var HISTORY_KEY="leadcheck_history_ua_v1";
 var MAX_ROWS_SHOWN=500, MAX_ROWS_TOTAL=50000, MAX_COLS=120, MAX_BYTES=25*1024*1024, COOLDOWN_MS=350;
-var state={name:"",headers:[],rows:[],map:{},res:[],mapped:[],preset:"us",lang:"en",dupRows:{},lastDups:{company:[],email:[],phone:[],website:[]},lastSummaryText:"",lastLoadAt:0,scoreAnimId:0};
+var state={name:"",headers:[],rows:[],map:{},res:[],mapped:[],preset:"ua",lang:"uk",dupRows:{},lastDups:{company:[],email:[],phone:[],website:[]},lastSummaryText:"",lastLoadAt:0,scoreAnimId:0};
 var $=function(id){return document.getElementById(id)};
-var T=function(){return I18N[state.lang]||I18N.en};
+var T=function(){return I18N[state.lang]||I18N.uk};
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sanitizeName(name){
@@ -556,8 +563,9 @@ function applyLang(){
   var fillList=function(id,arr){$(id).innerHTML=arr.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")};
   fillList("t1List",t.t1);fillList("t2List",t.t2);fillList("t3List",t.t3);
   var syncPresets=function(sel){
-    sel.options[0].textContent=t.presetUS;
-    sel.options[1].textContent=t.presetIntl;
+    if(sel.options[0]) sel.options[0].textContent=t.presetUA;
+    if(sel.options[1]) sel.options[1].textContent=t.presetUS;
+    if(sel.options[2]) sel.options[2].textContent=t.presetIntl;
   };
   syncPresets($("presetIntro"));syncPresets($("presetResults"));
   var flt=$("flt"),curFlt=flt.value;
@@ -595,25 +603,28 @@ function parseCSV(text){
   return rows.filter(function(r){return r.some(function(v){return v.trim()!==""})});
 }
 
-var MISSING=/^(n\/?a|na|none|null|nil|undefined|unknown|tbd|-+|\.+)$/i;
+var MISSING=/^(n\/?a|na|none|null|nil|undefined|unknown|tbd|нема|відсутн|-+|\.+)$/i;
 function isMissing(v){return v===""||MISSING.test(v)}
 function getEmailDomain(v){var parts=String(v||"").toLowerCase().split("@");return parts.length===2?parts[1]:""}
 function isFreeEmail(v){var dom=getEmailDomain(v);return !!(dom&&FREE_DOMAINS[dom])}
 function getEmailTypoSuggestion(v){var dom=getEmailDomain(v);return dom&&DOMAIN_TYPOS[dom]?DOMAIN_TYPOS[dom]:""}
 var CHECK={
-  company:function(v){return v.length>=2&&/[A-Za-z0-9\u00C0-\uFFFF]/.test(v)},
+  company:function(v){return v.length>=2&&/[A-Za-z0-9\u0400-\u04FF\u4E00-\u9FFF]/.test(v)},
   website:function(v){
     if(/\s/.test(v))return false;
     try{var u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v);
       if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
-      var h=u.hostname;return /^([a-z0-9\u00C0-\uFFFF]([a-z0-9\u00C0-\uFFFF-]*[a-z0-9\u00C0-\uFFFF])?\.)+[a-z\u00C0-\uFFFF]{2,}$/i.test(h)
+      var h=u.hostname;return /^([a-z0-9\u0400-\u04FF]([a-z0-9\u0400-\u04FF-]*[a-z0-9\u0400-\u04FF])?\.)+[a-z\u0400-\u04FF]{2,}$/i.test(h)
     }catch(e){return false}
   },
   phone:function(v){
-    var s=v.replace(/\s*(ext\.?|extension|x|#)\s*\d{1,6}$/i,"");
+    var s=v.replace(/\s*(ext\.?|extension|доб\.?|вн\.?|x|#)\s*\d{1,6}$/i,"");
     if(!/^\+?[\d\s().\-]+$/.test(s))return false;
     var dg=s.replace(/\D/g,"");
     if(/^(\d)\1+$/.test(dg))return false;
+    if(state.preset==="ua"){
+      return /^380\d{9}$/.test(dg)||/^0\d{9}$/.test(dg);
+    }
     if(state.preset==="intl")return dg.length>=7&&dg.length<=15;
     if(s.trim()[0]==="+")return dg.length>=8&&dg.length<=15;
     return dg.length===10||(dg.length===11&&dg[0]==="1");
@@ -623,6 +634,18 @@ var CHECK={
     return /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v)&&v.split("@")[0].length<=64&&v[0]!=="."&&v.split("@")[0].slice(-1)!==".";
   }
 };
+
+function normalizeCompany(v){
+  return String(v||"").toLowerCase()
+    .replace(/[«»"'’`]/g," ")
+    .replace(/\b(тов|фоп|пп|прат|пат|ат|ооо|ип|llc|inc|ltd|corp|co)\b/gi," ")
+    .replace(/\s+/g," ").trim();
+}
+function normalizePhone(v){
+  var dg=String(v||"").replace(/\D/g,"");
+  if(state.preset==="ua"&&/^0\d{9}$/.test(dg))return "38"+dg;
+  return dg;
+}
 
 function autoMap(headers){
   var map={},used={};
@@ -778,8 +801,8 @@ function computeDuplicates(){
       var cell=r.cells[key];
       if(!cell||!cell.raw)return;
       var value=cell.raw.trim().toLowerCase();
-      if(key==="company")value=value.replace(/\s+/g," ");
-      if(key==="phone")value=value.replace(/\D/g,"");
+      if(key==="company")value=normalizeCompany(value);
+      if(key==="phone")value=normalizePhone(value);
       if(key==="website")value=value.replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/+$/,"");
       if(!value)return;
       if(!groups[value])groups[value]=[];
@@ -885,7 +908,7 @@ function exportExcel(){
   var wsDups=XLSX.utils.aoa_to_sheet(dupRows);
   wsDups["!cols"]=[{wch:14},{wch:32},{wch:24}];
   XLSX.utils.book_append_sheet(wb,wsDups,"Duplicates");
-  XLSX.writeFile(wb,"leadcheck-audit-"+new Date().toISOString().slice(0,10)+".xlsx");
+  XLSX.writeFile(wb,"leadcheck-ua-"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 function download(){
   var srcHead=sourceHeaders();
@@ -895,18 +918,18 @@ function download(){
     var c=r.cells;
     lines.push([r.n].concat(sourceRow(r),[c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),r.issues.map(function(i){return i.t}).join("; ")]).map(csvCell).join(","));
   });
-  saveCSV(lines,"leadcheck-report");
+  saveCSV(lines,"leadcheck-report-ua");
 }
 function downloadClean(){
   var cleanRows=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length)});
   var head=sourceHeaders(),lines=[head.map(csvCell).join(",")];
   cleanRows.forEach(function(r){lines.push(sourceRow(r).map(csvCell).join(","))});
-  saveCSV(lines,"leadcheck-clean");
+  saveCSV(lines,"leadcheck-clean-ua");
 }
 function downloadDups(){
   var head=["Field","Normalized value","Rows"],lines=[head.map(csvCell).join(",")];
   ["company","email","phone","website"].forEach(function(k){(state.lastDups[k]||[]).forEach(function(item){lines.push([k,item.value,item.rows.join(" ")].map(csvCell).join(","))})});
-  saveCSV(lines,"leadcheck-duplicates");
+  saveCSV(lines,"leadcheck-duplicates-ua");
 }
 function copySummary(){
   var text=state.lastSummaryText;if(!text)return;
@@ -952,16 +975,15 @@ function readFile(file){
   rd.onload=function(){load(String(rd.result),file.name)};
   rd.readAsText(file);
 }
-var SAMPLE='Company Name,Website,Phone,Email\n'+
-'Arrington Roofing Company,https://arringtonroofing.com,(214) 698-8443,info@arringtonroofing.com\n'+
-'New View Roofing,newviewroofing.com,469-232-7220,info@newviewroofing.com\n'+
-'Total Roofing & Reconstruction,www.totalroofing.com,(972) 299-5433,contact@totalroofing\n'+
-'Quality Tops Roofing,qualitytopsroofing.com,817-469,info@qualitytopsroofing.com\n'+
-'Compass Roofing,,(817) 349-3129,\n'+
-'Pertex Roofing and Construction LLC,,(214) 734-6270,N/A\n'+
-'Slate Roofing,buildslate com,,sales@gmial.com\n'+
-'Roof Experts USA,,,\n'+
-'"Smith, Jones & Sons Roofing",https://smithjonesroofing.com,+1 972 555 0148,office@smithjonesroofing.com\n';
+var SAMPLE='Компанія,Сайт,Телефон,Пошта\n'+
+'ТОВ "Нова Хвиля",https://novahvylya.ua,+380 67 412 88 90,info@novahvylya.ua\n'+
+'ФОП Коваленко,novahvylya.ua,0674128890,sales@ukr.net\n'+
+'ПП "Карпати Логістик",www.karpaty.ua,(050) 311-44-22,office@gmial.com\n'+
+'ТОВ Карпати Логістик,karpaty.ua,+380503114422,hello@karpaty.ua\n'+
+'Агенція "Схід",,+380 93 700 11 22,\n'+
+'ФОП Мельник,,093-111,N/A\n'+
+'Дніпро Трейд,dnipro trade,,manager@i.ua\n'+
+'Тест Лід,,,\n';
 
 document.addEventListener("pointerdown",function(e){
   var btn=e.target.closest&&e.target.closest(".btn,.nav-seg button");
@@ -990,7 +1012,7 @@ var drop=$("drop");
 ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
 ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
 drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0])});
-$("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads.csv")});
+$("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads-ua.csv")});
 $("togglePaste").addEventListener("click",function(){
   $("pasteBox").classList.toggle("hidden");
   if(!$("pasteBox").classList.contains("hidden"))$("pasteInput").focus();
@@ -999,7 +1021,7 @@ $("closePaste").addEventListener("click",function(){$("pasteBox").classList.add(
 $("runPaste").addEventListener("click",function(){
   var txt=$("pasteInput").value.trim();
   if(!txt){showError(T().pasteEmpty);return}
-  load(txt,"pasted-leads.csv");
+  load(txt,"pasted-leads-ua.csv");
 });
 $("downloadExcel").addEventListener("click",exportExcel);
 $("download").addEventListener("click",download);
