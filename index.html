@@ -313,7 +313,8 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
     <div class="top">
       <div><h2 id="resTitle">Audit results</h2><p id="meta"></p></div>
       <div class="row" style="margin:0">
-        <button class="btn" id="download" type="button">Download report (CSV)</button>
+        <button class="btn" id="downloadExcel" type="button">Export Excel (.xlsx)</button>
+        <button class="btn alt" id="download" type="button">Download report (CSV)</button>
         <button class="btn alt" id="downloadClean" type="button">Download clean CSV</button>
         <button class="btn alt" id="downloadDups" type="button">Download duplicates CSV</button>
         <button class="btn alt" id="copySummary" type="button">Copy summary</button>
@@ -379,6 +380,7 @@ td.n{color:var(--muted);font-variant-numeric:tabular-nums}
   </section>
 </main>
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -401,7 +403,7 @@ var I18N={
     t2:["Duplicates CSV export","Client PDF/Print report","Multi-region presets"],
     t3:["Team seats & CRM maps","Custom deliverability rules","Priority SLA support"],
     histTitle:"Recent audits (local)",clearHistory:"Clear history",
-    resTitle:"Audit results",download:"Download report (CSV)",downloadClean:"Download clean CSV",
+    resTitle:"Audit results",downloadExcel:"Export Excel (.xlsx)",download:"Download report (CSV)",downloadClean:"Download clean CSV",
     downloadDups:"Download duplicates CSV",copySummary:"Copy summary",copied:"Copied!",printReport:"Print report",reset:"Check another file",
     scoreSub:"Share of cells filled in",scoreLbl:["Excellent completeness","Good completeness","Needs work","Mostly incomplete"],noCols:"No matching columns",
     notMapped:"Column not mapped",missStat:"missing",invStat:"invalid format",
@@ -435,7 +437,7 @@ var I18N={
     t2:["CSV дубликатов","Отчёт на печать/PDF","Региональные пресеты"],
     t3:["Команды и маппинг CRM","Кастомные правила","Приоритетный SLA"],
     histTitle:"Недавние проверки (локально)",clearHistory:"Очистить историю",
-    resTitle:"Результаты аудита",download:"Скачать отчёт (CSV)",downloadClean:"Скачать чистую базу",
+    resTitle:"Результаты аудита",downloadExcel:"Экспорт в Excel (.xlsx)",download:"Скачать отчёт (CSV)",downloadClean:"Скачать чистую базу",
     downloadDups:"Скачать дубликаты (CSV)",copySummary:"Копировать сводку",copied:"Скопировано!",printReport:"Печать / PDF",reset:"Проверить другой файл",
     scoreSub:"Доля заполненных ячеек",scoreLbl:["Отличная полнота","Хорошая полнота","Нужна доработка","В основном не заполнено"],noCols:"Нет совпадающих колонок",
     notMapped:"Колонка не сопоставлена",missStat:"пропущено",invStat:"неверный формат",
@@ -469,7 +471,7 @@ var I18N={
     t2:["导出重复名单 CSV","客户打印/PDF 报告","多地区校验规则"],
     t3:["团队协作与 CRM 映射","自定义送达规则","优先 SLA 支持"],
     histTitle:"最近审计（本地）",clearHistory:"清空历史",
-    resTitle:"审计结果",download:"下载报告 (CSV)",downloadClean:"下载干净名单",
+    resTitle:"审计结果",downloadExcel:"导出 Excel (.xlsx)",download:"下载报告 (CSV)",downloadClean:"下载干净名单",
     downloadDups:"下载重复名单 (CSV)",copySummary:"复制摘要",copied:"已复制！",printReport:"打印报告",reset:"检查其他文件",
     scoreSub:"已填写单元格占比",scoreLbl:["完整度极佳","完整度良好","需要完善","大部分缺失"],noCols:"未匹配到列",
     notMapped:"未映射列",missStat:"缺失",invStat:"格式错误",
@@ -517,7 +519,7 @@ function applyLang(){
   var t=T();
   document.documentElement.lang=t.lang;
   ["badgeEngine","badgePrivacy","badgeHygiene","heroTitle","heroLead","dropTitle","dropSub","sample","heroNote",
-   "t1Name","t2Name","t3Name","histTitle","clearHistory","resTitle","download","downloadClean","downloadDups",
+   "t1Name","t2Name","t3Name","histTitle","clearHistory","resTitle","downloadExcel","download","downloadClean","downloadDups",
    "copySummary","printReport","reset","scoreSub","dupTitle","mapTitle","mapNote","none"].forEach(function(id){
     if($(id)&&t[id]) $(id).textContent=t[id];
   });
@@ -790,7 +792,7 @@ function renderDuplicates(results){
   $("duplicateDetails").innerHTML=html||'<p style="color:var(--ok);margin:4px 0 0">'+esc(t.noDups)+'</p>';
 }
 
-/* ---------- CSV export & copy ---------- */
+/* ---------- CSV / Excel export & copy ---------- */
 function csvCell(v){
   v=String(v==null?"":v);
   if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;
@@ -803,6 +805,77 @@ function saveCSV(lines,prefix){
   a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".csv";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function exportExcel(){
+  var t=T();
+  var res=state.res||[];
+  var mapped=state.mapped||[];
+  var total=res.length;
+  var filled=0;
+  res.forEach(function(r){filled+=r.filled});
+  var score=(total*mapped.length)?Math.round(filled/(total*mapped.length)*100):0;
+  var complete=res.filter(function(r){return r.status==="Complete"}).length;
+  var review=res.filter(function(r){return r.status==="Needs review"}).length;
+  var incomplete=res.filter(function(r){return r.status==="Incomplete"}).length;
+  var dupSummary=state.lastDups||computeDuplicates();
+  var dupGroups=dupSummary.company.length+dupSummary.email.length+dupSummary.phone.length+dupSummary.website.length;
+
+  if(!window.XLSX){
+    download();
+    return;
+  }
+  var wb=XLSX.utils.book_new();
+
+  var summaryRows=[
+    ["Metric","Value"],
+    ["File",state.name||"audit"],
+    ["Preset",state.preset.toUpperCase()],
+    ["Total rows",total],
+    ["Completeness %",score],
+    [t.sumLabels[0],complete],
+    [t.sumLabels[1],review],
+    [t.sumLabels[2],incomplete],
+    [t.dupTitle+" ("+t.dupGroups+")",dupGroups]
+  ];
+  var wsSummary=XLSX.utils.aoa_to_sheet(summaryRows);
+  wsSummary["!cols"]=[{wch:28},{wch:36}];
+  XLSX.utils.book_append_sheet(wb,wsSummary,"Summary");
+
+  var auditRows=[["Row","Company","Website","Phone","Email","Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]];
+  res.forEach(function(r){
+    var c=r.cells;
+    auditRows.push([
+      r.n,c.company.raw,c.website.raw,c.phone.raw,c.email.raw,
+      c.company.st,c.website.st,c.phone.st,c.email.st,
+      r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),
+      r.issues.map(function(i){return i.t}).join("; ")
+    ]);
+  });
+  var wsAudit=XLSX.utils.aoa_to_sheet(auditRows);
+  wsAudit["!cols"]=[{wch:7},{wch:28},{wch:26},{wch:18},{wch:28},{wch:14},{wch:14},{wch:14},{wch:14},{wch:10},{wch:14},{wch:18},{wch:34}];
+  XLSX.utils.book_append_sheet(wb,wsAudit,"Audit");
+
+  var cleanRows=[["Company","Website","Phone","Email"]];
+  res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length)}).forEach(function(r){
+    var c=r.cells;
+    cleanRows.push([c.company.raw,c.website.raw,c.phone.raw,c.email.raw]);
+  });
+  var wsClean=XLSX.utils.aoa_to_sheet(cleanRows);
+  wsClean["!cols"]=[{wch:28},{wch:26},{wch:18},{wch:28}];
+  XLSX.utils.book_append_sheet(wb,wsClean,"Clean");
+
+  var dupRows=[["Field","Normalized value","Rows"]];
+  ["company","email","phone","website"].forEach(function(k){
+    (dupSummary[k]||[]).forEach(function(item){
+      dupRows.push([k,item.value,item.rows.join(", ")]);
+    });
+  });
+  var wsDups=XLSX.utils.aoa_to_sheet(dupRows);
+  wsDups["!cols"]=[{wch:14},{wch:32},{wch:24}];
+  XLSX.utils.book_append_sheet(wb,wsDups,"Duplicates");
+
+  var fname="leadcheck-audit-"+new Date().toISOString().slice(0,10)+".xlsx";
+  XLSX.writeFile(wb,fname);
 }
 function download(){
   var head=["Row","Company","Website","Phone","Email","Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"];
@@ -904,6 +977,7 @@ var drop=$("drop");
 ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
 drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0])});
 $("sample").addEventListener("click",function(){load(SAMPLE,"sample-leads.csv")});
+$("downloadExcel").addEventListener("click",exportExcel);
 $("download").addEventListener("click",download);
 $("downloadClean").addEventListener("click",downloadClean);
 $("downloadDups").addEventListener("click",downloadDups);
