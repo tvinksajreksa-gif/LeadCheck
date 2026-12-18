@@ -683,7 +683,7 @@ function analyze(){
       if(st!=="ok")problems++;
       cells[f.key]={raw:raw,st:st};
     });
-    return{n:i+1,cells:cells,filled:filled,problems:problems,issues:issues,
+    return{n:i+1,rawRow:r,cells:cells,filled:filled,problems:problems,issues:issues,
       pct:mapped.length?Math.round(filled/mapped.length*100):0,
       status:problems===0?"Complete":problems===1?"Needs review":"Incomplete"};
   });
@@ -842,7 +842,7 @@ function renderDuplicates(results){
   $("duplicateDetails").innerHTML=html||'<p style="color:var(--ok);margin:4px 0 0">'+esc(t.noDups)+'</p>';
 }
 
-/* ---------- CSV / Excel export & copy ---------- */
+/* ---------- CSV / Excel export (preserves all source columns) ---------- */
 function csvCell(v){
   v=String(v==null?"":v);
   if(/^[=@\t\r]|^[+\-](?![\d\s(])/.test(v))v="'"+v;
@@ -855,6 +855,17 @@ function saveCSV(lines,prefix){
   a.download=prefix+"-"+new Date().toISOString().slice(0,10)+".csv";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function sourceHeaders(){
+  return (state.headers&&state.headers.length)?state.headers.map(function(h,i){return h||"Column "+(i+1)}):["Company","Website","Phone","Email"];
+}
+function sourceRow(r){
+  if(r.rawRow&&r.rawRow.length){
+    var cols=sourceHeaders();
+    return cols.map(function(_,i){return r.rawRow[i]!=null?r.rawRow[i]:""});
+  }
+  var c=r.cells;
+  return [c.company.raw,c.website.raw,c.phone.raw,c.email.raw];
 }
 function exportExcel(){
   var t=T();
@@ -881,6 +892,7 @@ function exportExcel(){
     ["File",state.name||"audit"],
     ["Preset",state.preset.toUpperCase()],
     ["Total rows",total],
+    ["Source columns",sourceHeaders().length],
     ["Completeness %",score],
     [t.sumLabels[0],complete],
     [t.sumLabels[1],review],
@@ -891,27 +903,27 @@ function exportExcel(){
   wsSummary["!cols"]=[{wch:28},{wch:36}];
   XLSX.utils.book_append_sheet(wb,wsSummary,"Summary");
 
-  var auditRows=[["Row","Company","Website","Phone","Email","Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]];
+  var srcHead=sourceHeaders();
+  var auditHead=["Row"].concat(srcHead,["Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]);
+  var auditRows=[auditHead];
   res.forEach(function(r){
     var c=r.cells;
-    auditRows.push([
-      r.n,c.company.raw,c.website.raw,c.phone.raw,c.email.raw,
+    auditRows.push([r.n].concat(sourceRow(r),[
       c.company.st,c.website.st,c.phone.st,c.email.st,
       r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),
       r.issues.map(function(i){return i.t}).join("; ")
-    ]);
+    ]));
   });
   var wsAudit=XLSX.utils.aoa_to_sheet(auditRows);
-  wsAudit["!cols"]=[{wch:7},{wch:28},{wch:26},{wch:18},{wch:28},{wch:14},{wch:14},{wch:14},{wch:14},{wch:10},{wch:14},{wch:18},{wch:34}];
+  wsAudit["!cols"]=auditHead.map(function(_,i){return i===0?{wch:7}:{wch:22}});
   XLSX.utils.book_append_sheet(wb,wsAudit,"Audit");
 
-  var cleanRows=[["Company","Website","Phone","Email"]];
+  var cleanRows=[srcHead];
   res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length)}).forEach(function(r){
-    var c=r.cells;
-    cleanRows.push([c.company.raw,c.website.raw,c.phone.raw,c.email.raw]);
+    cleanRows.push(sourceRow(r));
   });
   var wsClean=XLSX.utils.aoa_to_sheet(cleanRows);
-  wsClean["!cols"]=[{wch:28},{wch:26},{wch:18},{wch:28}];
+  wsClean["!cols"]=srcHead.map(function(){return{wch:24}});
   XLSX.utils.book_append_sheet(wb,wsClean,"Clean");
 
   var dupRows=[["Field","Normalized value","Rows"]];
@@ -928,19 +940,21 @@ function exportExcel(){
   XLSX.writeFile(wb,fname);
 }
 function download(){
-  var head=["Row","Company","Website","Phone","Email","Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"];
+  var srcHead=sourceHeaders();
+  var head=["Row"].concat(srcHead,["Company status","Website status","Phone status","Email status","Filled %","Row status","Duplicate fields","Issues"]);
   var lines=[head.map(csvCell).join(",")];
   state.res.forEach(function(r){
     var c=r.cells;
-    lines.push([r.n,c.company.raw,c.website.raw,c.phone.raw,c.email.raw,c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),r.issues.map(function(i){return i.t}).join("; ")].map(csvCell).join(","));
+    var row=[r.n].concat(sourceRow(r),[c.company.st,c.website.st,c.phone.st,c.email.st,r.pct,r.status,(state.dupRows[r.n]||[]).join(", "),r.issues.map(function(i){return i.t}).join("; ")]);
+    lines.push(row.map(csvCell).join(","));
   });
   saveCSV(lines,"leadcheck-report");
 }
 function downloadClean(){
   var cleanRows=state.res.filter(function(r){return r.problems===0&&!(state.dupRows[r.n]&&state.dupRows[r.n].length)});
-  var head=["Company","Website","Phone","Email"];
+  var head=sourceHeaders();
   var lines=[head.map(csvCell).join(",")];
-  cleanRows.forEach(function(r){var c=r.cells;lines.push([c.company.raw,c.website.raw,c.phone.raw,c.email.raw].map(csvCell).join(","))});
+  cleanRows.forEach(function(r){lines.push(sourceRow(r).map(csvCell).join(","))});
   saveCSV(lines,"leadcheck-clean");
 }
 function downloadDups(){
