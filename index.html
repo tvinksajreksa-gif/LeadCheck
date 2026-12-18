@@ -249,7 +249,7 @@ function analyze(){
 
 /* ---------- Rendering ---------- */
 function scoreLabel(p){return p>=90?"Excellent completeness":p>=75?"Good completeness":p>=50?"Needs work":"Mostly incomplete"}
-function render(){
+$("sum").innerHTML
   analyze();
   var res=state.res,mapped=state.mapped,total=res.length,cellsTotal=total*mapped.length,filled=0;
   res.forEach(function(r){filled+=r.filled});
