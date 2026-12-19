@@ -7,57 +7,27 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #050811;
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-hi: rgba(255, 255, 255, 0.12);
-      --border: rgba(255, 255, 255, 0.14);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #a78bfa;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #fb7185;
-      --th-bg: #0b1120;
-      --inp-bg: rgba(0, 0, 0, 0.36);
-      --glow1: rgba(56, 189, 248, 0.18);
-      --glow2: rgba(167, 139, 250, 0.18);
+      --bg: #050811; --glass: rgba(255, 255, 255, 0.06); --glass-hi: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14); --ink: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --accent2: #a78bfa; --ok: #34d399; --warn: #fbbf24; --bad: #fb7185;
+      --th-bg: #0b1120; --inp-bg: rgba(0, 0, 0, 0.36); --glow1: rgba(56, 189, 248, 0.18); --glow2: rgba(167, 139, 250, 0.18);
     }
     [data-theme="light"] {
-      --bg: #f3f6fc;
-      --glass: rgba(255, 255, 255, 0.82);
-      --glass-hi: rgba(15, 23, 42, 0.06);
-      --border: rgba(15, 23, 42, 0.12);
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent2: #7c3aed;
-      --ok: #059669;
-      --warn: #d97706;
-      --bad: #e11d48;
-      --th-bg: #e2e8f0;
-      --inp-bg: rgba(255, 255, 255, 0.92);
-      --glow1: rgba(2, 132, 199, 0.14);
-      --glow2: rgba(124, 58, 237, 0.12);
+      --bg: #f3f6fc; --glass: rgba(255, 255, 255, 0.82); --glass-hi: rgba(15, 23, 42, 0.06);
+      --border: rgba(15, 23, 42, 0.12); --ink: #0f172a; --muted: #475569;
+      --accent: #0284c7; --accent2: #7c3aed; --ok: #059669; --warn: #d97706; --bad: #e11d48;
+      --th-bg: #e2e8f0; --inp-bg: rgba(255, 255, 255, 0.92); --glow1: rgba(2, 132, 199, 0.14); --glow2: rgba(124, 58, 237, 0.12);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     .hidden { display: none !important; }
     body {
       min-height: 100dvh;
-      background:
-        radial-gradient(circle at 12% 8%, var(--glow1), transparent 42%),
-        radial-gradient(circle at 88% 92%, var(--glow2), transparent 45%),
-        var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 12% 8%, var(--glow1), transparent 42%), radial-gradient(circle at 88% 92%, var(--glow2), transparent 45%), var(--bg);
+      color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       padding: clamp(12px, 3vw, 24px) clamp(10px, 2.5vw, 18px) 72px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    @keyframes floatIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes floatIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
@@ -68,19 +38,16 @@
     .logo {
       width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
       background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 900;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
     }
     .nav-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .nav-seg button { border: none; border-radius: 0; padding: 7px 10px; background: transparent; font-size: 12px; }
     .nav-seg button.active { background: rgba(56, 189, 248, 0.24); color: var(--ink); }
     .plan-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--glass-hi);
-      font-variant-numeric: tabular-nums;
+      font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--glass-hi); font-variant-numeric: tabular-nums;
     }
     .plan-pill.pro { border-color: rgba(52, 211, 153, 0.55); color: var(--ok); background: rgba(52, 211, 153, 0.14); }
     .clock-pill { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
     .card {
       background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
       padding: clamp(16px, 3vw, 24px); backdrop-filter: blur(20px);
@@ -88,103 +55,55 @@
     }
     .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .pill { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .pill.ok-pill { border-color: rgba(52, 211, 153, 0.45); color: var(--ok); background: rgba(52, 211, 153, 0.1); }
     h1 { font-size: clamp(24px, 4.8vw, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 10px; }
     .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .lead { color: var(--muted); font-size: clamp(14px, 2vw, 15px); max-width: 840px; line-height: 1.55; }
-    .note, .err { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .err { color: var(--bad); font-weight: 700; }
-
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
-    .info-box {
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+    .lead, .note { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .lead { font-size: clamp(14px, 2vw, 15px); max-width: 840px; }
+    .note, .err { margin-top: 10px; }
+    .err { color: var(--bad); font-weight: 700; font-size: 13px; }
+    .info-grid, .client-bar, .tiers, .hist-list, .sum, .pay-grid, .checklist {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;
     }
-    .info-box h3 { font-size: 16px; margin-bottom: 8px; }
-    .info-box ol, .info-box ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
-
-    .client-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
-    .inp {
+    .info-box, .tier, .hist-item, .card.glass {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+    }
+    .info-box ol, .info-box ul, .tier ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .inp, textarea {
       width: 100%; padding: 10px 13px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--inp-bg); color: var(--ink); font-size: 13px;
     }
-
+    textarea { min-height: 135px; margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
     .drop {
-      position: relative; overflow: hidden; margin-top: 14px; border: 2px dashed rgba(56, 189, 248, 0.45);
-      border-radius: 20px; padding: clamp(20px, 4vw, 30px); text-align: center; background: rgba(56, 189, 248, 0.05);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      margin-top: 14px; border: 2px dashed rgba(56, 189, 248, 0.45); border-radius: 20px;
+      padding: clamp(20px, 4vw, 30px); text-align: center; background: rgba(56, 189, 248, 0.05);
     }
-    .drop.over { border-color: var(--ok); transform: scale(1.006); background: rgba(52, 211, 153, 0.09); }
-    .drop h3 { font-size: 17px; margin-bottom: 6px; }
-    .drop p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-
+    .drop p { color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
     .actions, .row-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
     button, .btn, select {
-      position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--glass-hi);
-      color: var(--ink); padding: 10px 14px; border-radius: 13px; font-weight: 700; font-size: 13px;
+      border: 1px solid var(--border); background: var(--glass-hi); color: var(--ink);
+      padding: 10px 14px; border-radius: 13px; font-weight: 700; font-size: 13px;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
-      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    button:hover, .btn:hover { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 6px 18px rgba(56, 189, 248, 0.14); }
-    button:active, .btn:active { transform: scale(0.97); }
     select { background: var(--th-bg); }
     button.primary, .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
     button.danger { border-color: rgba(251, 113, 133, 0.48); color: var(--bad); background: rgba(251, 113, 133, 0.1); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .ripple-wave {
-      position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%) scale(0);
-      background: rgba(255, 255, 255, 0.45); animation: ripple 0.52s ease-out forwards; pointer-events: none;
-    }
-    @keyframes ripple { to { transform: translate(-50%, -50%) scale(18); opacity: 0; } }
-
-    textarea {
-      width: 100%; min-height: 135px; margin-top: 12px; padding: 12px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--inp-bg); color: var(--ink); font-family: ui-monospace, monospace; font-size: 12px;
-    }
-
-    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
-    .tier {
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-    }
     .tier.featured { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.07); }
     .tier-price { font-size: 24px; font-weight: 900; margin: 6px 0; }
-    .tier ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-
-    .hist-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
-    .hist-item { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .hist-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
-
-    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .social-link {
-      display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 13px;
-      border: 1px solid var(--border); background: var(--glass-hi); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px;
-    }
-
-    .res-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
-    .score-box { display: flex; align-items: center; gap: 12px; }
-    .score-num { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .footer-links, .res-head, .score-box, .pay-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .social-link { padding: 9px 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--glass-hi); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
+    .score-num, .card.glass b { font-size: 22px; font-weight: 800; display: block; font-variant-numeric: tabular-nums; }
+    .score-num { font-size: 30px; }
     .gauge { width: 140px; height: 8px; border-radius: 999px; background: var(--glass-hi); overflow: hidden; margin-bottom: 4px; }
     .gauge i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.35s ease; }
-
-    .fields, .sum, .map-grid, .pay-grid, .checklist {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px;
-    }
-    .f, .card.glass { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .f .v, .card.glass b { display: block; font-size: 20px; font-weight: 800; margin: 4px 0; }
-    .meter { height: 6px; border-radius: 999px; background: var(--glass-hi); overflow: hidden; margin: 6px 0; }
-    .meter i { display: block; height: 100%; background: var(--accent); }
     .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
-
-    .pay-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-    }
+    .pay-row { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .pay-label { font-size: 11px; color: var(--muted); }
     .pay-val { font-size: 13px; font-weight: 700; word-break: break-all; }
     .copy-btn { padding: 6px 10px; font-size: 12px; }
-
     .table-wrap { overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 16px; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { position: sticky; top: 0; background: var(--th-bg); z-index: 2; }
     .cell-edit { width: 100%; min-width: 120px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--inp-bg); color: var(--ink); font-size: 12px; }
     .cell-edit.bad-input { border-color: var(--bad); }
@@ -193,22 +112,12 @@
     .chip.warn { background: rgba(251, 191, 36, 0.18); color: var(--warn); }
     .chip.bad, .chip.miss2 { background: rgba(251, 113, 133, 0.18); color: var(--bad); }
     .dup-row-btn { width: 100%; justify-content: space-between; margin-top: 6px; text-align: left; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 540px; max-height: 90dvh; overflow: auto; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
-
-    .toast {
-      position: fixed; right: 16px; bottom: 16px; z-index: 200;
-      background: var(--th-bg); color: var(--ink); border: 1px solid var(--accent);
-      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
+    .toast { position: fixed; right: 16px; bottom: 16px; z-index: 200; background: var(--th-bg); color: var(--ink); border: 1px solid var(--accent); padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -222,7 +131,7 @@
           <button type="button" data-lang="en">EN</button>
           <button type="button" data-lang="ru">RU</button>
         </div>
-        <button type="button" id="themeToggleBtn" title="Змінити тему">☀ Світла</button>
+        <button type="button" id="themeToggleBtn">☀ Світла</button>
         <span class="plan-pill" id="planBadge">DEMO • тест</span>
         <button type="button" class="primary" id="openPayBtn">💳 Оплата / Ключ</button>
       </div>
@@ -230,28 +139,28 @@
 
     <section class="card" id="intro">
       <div class="badges">
-        <span class="pill" id="badgePrivacy">Локально · Без завантаження</span>
+        <span class="pill ok-pill" id="localPrivacyBadge">100% локально — файл не йде на сервер</span>
         <span class="pill" id="badgeHygiene">Гігієна CSV</span>
         <span class="pill">Demo-safe: без пробиву свого CSV</span>
       </div>
-      <h1 id="heroTitle">Перевіряйте базу лідів <span class="grad">до запуску кампанії</span></h1>
-      <p class="lead" id="heroLead">У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються після оплати по реквізитах і видачі ключа в Telegram @mihalich_22.</p>
+      <h1 id="heroTitle">Перевіряйте базу лідів до запуску кампанії</h1>
+      <p class="lead" id="heroLead"></p>
 
       <div class="info-grid">
         <div class="info-box">
-          <h3>📘 Інструкція: як користуватись</h3>
+          <h3>📘 Інструкція</h3>
           <ol>
-            <li>Натисніть <strong>«Тестова база (UA)»</strong> — відредагуйте поля прямо в таблиці та перевірте фільтри й дублікати.</li>
-            <li>Для перевірки власної бази перекажіть кошти за реквізитами Monobank і надішліть чек <strong>@mihalich_22</strong>.</li>
-            <li>Після підтвердження отримайте одноразовий ключ на час (за часом України) та вивантажте чисту базу.</li>
+            <li>Натисніть <strong>«Тестова база (UA)»</strong> та перевірте фільтри й дублікати.</li>
+            <li>Для власної бази оплатіть реквізити Monobank і надішліть чек <strong>@mihalich_22</strong>.</li>
+            <li>Активуйте одноразовий ключ і вивантажте чисту базу в <strong>.xlsx</strong> або <strong>CSV</strong>.</li>
           </ol>
         </div>
         <div class="info-box">
-          <h3>⚡ Чому обирають LeadCheck</h3>
+          <h3>⚡ Переваги</h3>
           <ul>
-            <li><strong>Приватність:</strong> файли не йдуть на сторонні сервери — аудит у браузері.</li>
-            <li><strong>Точніше за базові чекери:</strong> ТОВ/ФОП нормалізація, розбіжність домен/сайт, ролеві пошти та автофікс опечаток.</li>
-            <li><strong>Економія бюджету:</strong> калькулятор одразу показує, скільки грн ви не злиєте в дублі та биті адреси.</li>
+            <li><strong>100% локально:</strong> дані залишаються у вашому браузері.</li>
+            <li><strong>Нормалізація:</strong> ТОВ/ФОП, телефони +380/0XX, автофікс опечаток email.</li>
+            <li><strong>Звіт До/Після:</strong> окремі вкладки Summary, Clean, Duplicates та All_Rows.</li>
           </ul>
         </div>
       </div>
@@ -263,8 +172,8 @@
       </div>
 
       <div class="drop" id="drop">
-        <h3 id="dropTitle">Тестовий режим: перевірте демо-базу з редагуванням</h3>
-        <p id="dropSub">Завантаження свого CSV та вставка тексту доступні лише після активації ключа від @mihalich_22.</p>
+        <h3 id="dropTitle"></h3>
+        <p id="dropSub"></p>
         <div class="actions" style="justify-content:center; margin-top:0;">
           <button type="button" class="primary" id="sample">▶ Тестова база (UA)</button>
           <label class="btn" id="fileLabel">🔒 Свій CSV (PRO) <input type="file" id="file" accept=".csv,text/csv" hidden /></label>
@@ -286,33 +195,12 @@
       </div>
 
       <div class="err hidden" id="error"></div>
-      <p class="note" id="heroNote">Перевірка форматів, ролевих пошт, розбіжності домен/сайт та дублів відбувається локально у браузері.</p>
+      <p class="note" id="heroNote"></p>
 
       <div class="tiers">
-        <div class="tier">
-          <div>
-            <h3 id="t1Name">1 година</h3>
-            <div class="tier-price">99 грн</div>
-            <ul id="t1List"></ul>
-          </div>
-          <button type="button" class="open-pay-tier">Оплатити та отримати ключ</button>
-        </div>
-        <div class="tier featured">
-          <div>
-            <h3 id="t2Name">24 години</h3>
-            <div class="tier-price">199 грн</div>
-            <ul id="t2List"></ul>
-          </div>
-          <button type="button" class="primary open-pay-tier">Оплатити та отримати ключ</button>
-        </div>
-        <div class="tier">
-          <div>
-            <h3 id="t3Name">Навсегда (Lifetime)</h3>
-            <div class="tier-price">599 грн</div>
-            <ul id="t3List"></ul>
-          </div>
-          <button type="button" class="open-pay-tier">Оплатити та отримати ключ</button>
-        </div>
+        <div class="tier"><div><h3 id="t1Name">1 година</h3><div class="tier-price">99 грн</div><ul id="t1List"></ul></div><button type="button" class="open-pay-tier">Оплатити та отримати ключ</button></div>
+        <div class="tier featured"><div><h3 id="t2Name">24 години</h3><div class="tier-price">199 грн</div><ul id="t2List"></ul></div><button type="button" class="primary open-pay-tier">Оплатити та отримати ключ</button></div>
+        <div class="tier"><div><h3 id="t3Name">Навсегда (Lifetime)</h3><div class="tier-price">599 грн</div><ul id="t3List"></ul></div><button type="button" class="open-pay-tier">Оплатити та отримати ключ</button></div>
       </div>
 
       <div id="historyBox" class="hidden" style="margin-top:16px;">
@@ -333,11 +221,7 @@
         </div>
         <div class="score-box">
           <div class="score-num" id="scoreNum">0%</div>
-          <div>
-            <div class="gauge"><i id="gaugeFill"></i></div>
-            <div id="scoreLbl" style="font-size:13px; font-weight:700;"></div>
-            <div id="scoreSub" style="font-size:11px; color:var(--muted);"></div>
-          </div>
+          <div><div class="gauge"><i id="gaugeFill"></i></div><div id="scoreLbl" style="font-size:13px; font-weight:700;"></div><div id="scoreSub" style="font-size:11px; color:var(--muted);"></div></div>
         </div>
       </div>
 
@@ -359,7 +243,6 @@
         </select>
       </div>
 
-      <div class="fields" id="fields"></div>
       <div class="sum" id="sum"></div>
 
       <div class="card glass" style="margin-top:14px;">
@@ -368,12 +251,12 @@
       </div>
 
       <div class="card glass" style="margin-top:14px;">
-        <h3 style="font-size:16px;">PRO-чек-лист відправника (MX / SPF / DMARC / Catch-all)</h3>
+        <h3 style="font-size:16px;">PRO-чек-лист відправника</h3>
         <div class="checklist">
-          <label class="chk"><input type="checkbox" id="chkMx" /> MX-записи домену підтверджені</label>
-          <label class="chk"><input type="checkbox" id="chkSpf" /> SPF налаштовано (включено відправника)</label>
-          <label class="chk"><input type="checkbox" id="chkDmarc" /> DMARC увімкнено (хоча б p=none)</label>
-          <label class="chk"><input type="checkbox" id="chkCatchAll" /> Перевірено catch-all / bounce-ризик</label>
+          <label class="chk"><input type="checkbox" id="chkMx" /> MX-записи підтверджені</label>
+          <label class="chk"><input type="checkbox" id="chkSpf" /> SPF налаштовано</label>
+          <label class="chk"><input type="checkbox" id="chkDmarc" /> DMARC увімкнено</label>
+          <label class="chk"><input type="checkbox" id="chkCatchAll" /> Catch-all перевірено</label>
         </div>
       </div>
 
@@ -393,21 +276,15 @@
         <input id="q" type="search" class="inp" style="flex:1; min-width:220px;" />
         <select id="flt"></select>
         <span class="note" id="count" style="margin:0;"></span>
-        <span class="note" id="cap" style="margin:0;"></span>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead><tr id="theadRow"></tr></thead>
-          <tbody id="body"></tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table><thead><tr id="theadRow"></tr></thead><tbody id="body"></tbody></table></div>
       <div class="err hidden" id="none"></div>
     </section>
 
     <section class="card">
       <h2 style="font-size:20px; margin-bottom:6px;">Оплата по реквізитах Monobank (через Telegram @mihalich_22)</h2>
-      <p class="note" style="margin-top:0;">Тарифи: <strong>1 год — 99 грн</strong>, <strong>24 год — 199 грн</strong>, <strong>Lifetime — 599 грн</strong>. Перекажіть кошти та надішліть чек у <strong>@mihalich_22</strong> — після підтвердження отримаєте одноразовий ключ на час.</p>
+      <p class="note" style="margin-top:0;">Тарифи: <strong>1 год — 99 грн</strong>, <strong>24 год — 199 грн</strong>, <strong>Lifetime — 599 грн</strong>.</p>
       <div class="pay-grid" id="payGridMain"></div>
       <div class="actions">
         <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
@@ -417,7 +294,7 @@
 
     <footer class="card">
       <div class="footer-links">
-        <span class="note" style="margin:0;">LeadCheck · Локальний аудит B2B-баз · Оплата та видача ключів: @mihalich_22</span>
+        <span class="note" style="margin:0;">LeadCheck · 100% локальний аудит B2B-баз · @mihalich_22</span>
         <a class="social-link" href="https://www.tiktok.com/@leadchecker_oficial" target="_blank" rel="noopener">🎵 TikTok: @leadchecker_oficial</a>
       </div>
     </footer>
@@ -429,20 +306,16 @@
         <button type="button" class="tab-btn active" id="tabPay">💳 Реквізити</button>
         <button type="button" class="tab-btn" id="tabPromo">🔑 Ключ доступу</button>
       </div>
-
       <div id="panePay">
         <h2 style="font-size:19px; margin-bottom:6px;">Оплата на карту Monobank</h2>
-        <p class="note" style="margin-top:0;">1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн. Надішліть чек у <strong>@mihalich_22</strong>, щоб отримати одноразовий ключ.</p>
         <div class="pay-grid" id="payGridModal" style="grid-template-columns:1fr;"></div>
         <div class="actions">
           <a class="btn primary" href="https://t.me/mihalich_22" target="_blank" rel="noopener">✈ Надіслати чек @mihalich_22</a>
           <button type="button" id="closePayBtn">Закрити</button>
         </div>
       </div>
-
       <div id="panePromo" class="hidden">
         <h2 style="font-size:19px; margin-bottom:6px;">Активація одноразового ключа</h2>
-        <p class="note" style="margin-top:0;">Ключ видається після перевірки оплати в @mihalich_22. Строк дії рахується за часом України (Europe/Kyiv).</p>
         <input class="inp" type="text" id="promoInput" placeholder="Наприклад: LC-DAY-82KQ" autocomplete="off" style="margin-top:10px;" />
         <div class="err" id="promoErr" style="min-height:18px;"></div>
         <div class="actions">
@@ -452,146 +325,92 @@
       </div>
     </div>
   </div>
-
 <script>
 (function () {
   "use strict";
-
-  var PROMO_API_URL = "";
-  var TELEGRAM_HANDLE = "mihalich_22";
-  var THEME_KEY = "leadcheck_theme_v1";
-  var PRO_SESSION_KEY = "leadcheck_pro_session_v3";
-  var PRO_UNLOCK_KEY = "leadcheck_admin_pro_preview_v1";
-  var USED_PROMOS_KEY = "leadcheck_used_promos_v3";
-  var DEVICE_ID_KEY = "leadcheck_device_fp_v1";
-  var HISTORY_KEY = "leadcheck_history_ua_v3";
+  var PROMO_API_URL = "", TELEGRAM_HANDLE = "mihalich_22";
+  var THEME_KEY = "leadcheck_theme_v1", PRO_SESSION_KEY = "leadcheck_pro_session_v3", PRO_UNLOCK_KEY = "leadcheck_admin_pro_preview_v1";
+  var USED_PROMOS_KEY = "leadcheck_used_promos_v3", DEVICE_ID_KEY = "leadcheck_device_fp_v1", HISTORY_KEY = "leadcheck_history_ua_v3";
+  var MAX_ROWS_SHOWN = 500, MAX_ROWS_TOTAL = 50000, MAX_COLS = 120, MAX_BYTES = 25 * 1024 * 1024;
 
   var I18N = {
     uk: {
-      lang: "uk",
-      badgePrivacy: "Локально · Без завантаження",
-      badgeHygiene: "Гігієна CSV",
-      heroTitle: "Перевіряйте базу лідів до запуску кампанії",
-      heroLead: "У відкритому доступі працює лише тестова база з редагуванням рядків. Завантаження свого CSV та експорт (.xlsx / CSV / PDF) відкриваються після оплати по реквізитах і видачі ключа в Telegram @mihalich_22.",
-      dropTitle: "Тестовий режим: перевірте демо-базу з редагуванням",
-      dropSub: "Завантаження свого CSV та вставка тексту доступні лише після активації ключа від @mihalich_22.",
-      sample: "▶ Тестова база (UA)",
-      togglePaste: "Вставити CSV текстом",
-      runPaste: "Перевірити вставлений CSV",
-      closePaste: "Закрити",
-      pasteEmpty: "Спочатку вставте CSV із рядком заголовків.",
-      presetUA: "Пресет: Україна (+380)",
-      presetUS: "Пресет: США / Пн. Америка",
-      presetIntl: "Пресет: Міжнародний",
-      heroNote: "Перевірка форматів, ролевих пошт, розбіжності домен/сайт та дублів відбувається локально у браузері.",
+      lang: "uk", badgeHygiene: "Гігієна CSV", heroTitle: "Перевіряйте базу лідів до запуску кампанії",
+      heroLead: "У демо-режимі доступна тестова база з редагуванням. Свій CSV та експорт (.xlsx / CSV / PDF) відкриваються після ключа від @mihalich_22.",
+      dropTitle: "Тестовий режим: перевірте демо-базу", dropSub: "Завантаження свого CSV та вставка тексту доступні після активації ключа.",
+      sample: "▶ Тестова база (UA)", togglePaste: "Вставити CSV текстом", runPaste: "Перевірити вставлений CSV", closePaste: "Закрити",
+      pasteEmpty: "Спочатку вставте CSV із заголовками.", heroNote: "Усі перевірки виконуються локально у браузері.",
       t1Name: "1 година", t2Name: "24 години", t3Name: "Навсегда (Lifetime)",
-      t1: ["Повний аудит свого CSV", "Експорт .xlsx / CSV / PDF", "Редагування та чистка сміття"],
-      t2: ["Найпопулярніший для баз", "Усі вивантаження та дублі", "Калькулятор економії"],
-      t3: ["Безлімітний доступ", "Історія та профілі клієнтів", "Пріоритетна видача @mihalich_22"],
-      histTitle: "Історія перевірок (локально)", clearHistory: "Очистити історію",
-      resTitle: "Результати аудиту", downloadExcel: "Експорт Excel (.xlsx)", download: "Звіт (CSV)",
-      downloadClean: "Чиста база (CSV)", downloadDups: "Дублікати (CSV)", copySummary: "Копіювати підсумок",
-      copied: "Скопійовано!", printReport: "Друк / PDF", reset: "Інший файл",
-      scoreSub: "Частка заповнених комірок",
-      scoreLbl: ["Відмінна повнота", "Добра повнота", "Потрібне доопрацювання", "Переважно не заповнено"],
-      noCols: "Немає збігів колонок", notMapped: "Колонку не зіставлено", missStat: "пропущено", invStat: "невірний формат",
+      t1: ["Аудит свого CSV", "Експорт .xlsx / CSV / PDF", "Редагування рядків"],
+      t2: ["Оптимально під базу", "Summary / Clean / Duplicates", "Калькулятор економії"],
+      t3: ["Безлімітний доступ", "Історія клієнтів", "Підтримка @mihalich_22"],
+      histTitle: "Історія перевірок (локально)", clearHistory: "Очистити історію", resTitle: "Результати аудиту",
+      downloadExcel: "Експорт Excel (.xlsx)", download: "Звіт (CSV)", downloadClean: "Чиста база (CSV)", downloadDups: "Дублікати (CSV)",
+      copySummary: "Копіювати підсумок", copied: "Скопійовано!", printReport: "Друк / PDF", reset: "Інший файл",
+      scoreSub: "Частка заповнених комірок", scoreLbl: ["Відмінна", "Добра", "Потрібне доопрацювання", "Неповна"],
       sumLabels: ["Повні рядки", "На перевірку", "Неповні рядки", "Комірок до виправлення"],
-      dupTitle: "Пошук дублікатів", dupGroups: "груп дублів", noDups: "Дублікатів не знайдено.", rowsLbl: "Рядки: ",
-      mapTitle: "Зіставлення колонок і правила", mapNote: "Колонки визначаються за заголовками. За потреби змініть вибір вручну.",
+      dupTitle: "Пошук дублікатів", noDups: "Дублікатів не знайдено.", rowsLbl: "Рядки: ",
+      mapTitle: "Зіставлення колонок і правила", mapNote: "Змініть колонки вручну за потреби.",
       searchPh: "Пошук за компанією, сайтом, телефоном або поштою",
       flt: ["Усі рядки", "З проблемами", "Лише дублікати", "Пропуски", "Невірний формат", "Повні рядки"],
       th: ["#", "Компанія", "Сайт", "Телефон", "Пошта", "Проблеми", "Заповнено", "Статус"],
       none: "Немає рядків під цей фільтр.", ofRows: "з", rowsWord: "рядків",
       fields: { company: "Компанія", website: "Сайт", phone: "Телефон", email: "Пошта" },
       status: { Complete: "Готово", "Needs review": "Перевірити", Incomplete: "Неповна" },
-      unmappedCell: "Не задано", noneIssue: "Немає",
-      freeEmail: "Безкоштовна/тимчасова пошта", roleEmail: "Рольова пошта", domainMismatch: "Розбіжність домен/сайт",
-      typoPrefix: "Одруківка? ", dupPrefix: "Дубль: ", missingIssue: ": пусто", invalidIssue: ": невірний формат",
-      filteredByDup: "Фільтр за дублем: ", tooManyRows: "Перевищено ліміт 50 000 рядків.", cooldownMsg: "Зачекайте мить перед наступною перевіркою."
+      unmappedCell: "Не задано", noneIssue: "Немає", freeEmail: "Безкоштовна пошта", roleEmail: "Рольова пошта",
+      domainMismatch: "Розбіжність домен/сайт", typoPrefix: "Одруківка? ", dupPrefix: "Дубль: ", missingIssue: ": пусто", invalidIssue: ": невірний формат"
     },
     en: {
-      lang: "en",
-      badgePrivacy: "Client-side · Zero upload",
-      badgeHygiene: "CSV Hygiene",
-      heroTitle: "Check your lead list before campaign launch",
-      heroLead: "Public mode runs only the sample dataset with live editing. Custom CSV upload and exports (.xlsx / CSV / PDF) unlock after payment and key delivery via @mihalich_22.",
-      dropTitle: "Demo mode: test the sample list with editing",
-      dropSub: "Activate a key from @mihalich_22 to upload your own CSV or paste text.",
-      sample: "▶ Sample data (UA)",
-      togglePaste: "Paste CSV text",
-      runPaste: "Audit pasted CSV",
-      closePaste: "Cancel",
-      pasteEmpty: "Paste CSV data with a header row first.",
-      presetUA: "Preset: Ukraine (+380)",
-      presetUS: "Preset: US / North America",
-      presetIntl: "Preset: International",
-      heroNote: "Format checks, role mailboxes, domain mismatch and duplicates run locally in your browser.",
+      lang: "en", badgeHygiene: "CSV Hygiene", heroTitle: "Check your lead list before campaign launch",
+      heroLead: "Demo mode includes editable sample data. Custom CSV and exports unlock with a key from @mihalich_22.",
+      dropTitle: "Demo mode: test the sample list", dropSub: "Activate a key from @mihalich_22 to upload or paste CSV.",
+      sample: "▶ Sample data (UA)", togglePaste: "Paste CSV text", runPaste: "Audit pasted CSV", closePaste: "Cancel",
+      pasteEmpty: "Paste CSV with headers first.", heroNote: "All checks run locally in your browser.",
       t1Name: "1 Hour", t2Name: "24 Hours", t3Name: "Lifetime",
-      t1: ["Full custom CSV audit", ".xlsx / CSV / PDF export", "Live editing & cleanup"],
-      t2: ["Most popular for lists", "Clean & duplicate exports", "Budget savings calculator"],
-      t3: ["Permanent access", "History & client notes", "Priority via @mihalich_22"],
-      histTitle: "Recent audits (local)", clearHistory: "Clear history",
-      resTitle: "Audit results", downloadExcel: "Export Excel (.xlsx)", download: "Download report (CSV)",
-      downloadClean: "Download clean CSV", downloadDups: "Download duplicates CSV", copySummary: "Copy summary",
-      copied: "Copied!", printReport: "Print report", reset: "Check another file",
-      scoreSub: "Share of cells filled in",
-      scoreLbl: ["Excellent completeness", "Good completeness", "Needs work", "Mostly incomplete"],
-      noCols: "No matching columns", notMapped: "Column not mapped", missStat: "missing", invStat: "invalid format",
-      sumLabels: ["Complete rows", "Rows to review", "Incomplete rows", "Cells to fix"],
-      dupTitle: "Duplicate Detection", dupGroups: "duplicate groups", noDups: "No duplicates found.", rowsLbl: "Rows: ",
-      mapTitle: "Column mapping & rules", mapNote: "Columns are matched by header name. Adjust any column manually if needed.",
+      t1: ["Custom CSV audit", ".xlsx / CSV / PDF export", "Row editing"],
+      t2: ["Best for campaigns", "Summary / Clean / Duplicates", "Savings calculator"],
+      t3: ["Unlimited access", "Client history", "Priority @mihalich_22"],
+      histTitle: "Recent audits (local)", clearHistory: "Clear history", resTitle: "Audit results",
+      downloadExcel: "Export Excel (.xlsx)", download: "Report (CSV)", downloadClean: "Clean CSV", downloadDups: "Duplicates CSV",
+      copySummary: "Copy summary", copied: "Copied!", printReport: "Print / PDF", reset: "Another file",
+      scoreSub: "Filled cells share", scoreLbl: ["Excellent", "Good", "Needs work", "Incomplete"],
+      sumLabels: ["Complete rows", "Needs review", "Incomplete rows", "Cells to fix"],
+      dupTitle: "Duplicate Detection", noDups: "No duplicates found.", rowsLbl: "Rows: ",
+      mapTitle: "Column mapping & rules", mapNote: "Adjust columns manually if needed.",
       searchPh: "Search company, website, phone or email",
-      flt: ["All rows", "Rows with issues", "Duplicates only", "Missing values", "Invalid format", "Complete rows"],
+      flt: ["All rows", "With issues", "Duplicates only", "Missing", "Invalid format", "Complete rows"],
       th: ["#", "Company", "Website", "Phone", "Email", "Issues", "Filled", "Status"],
       none: "No rows match this filter.", ofRows: "of", rowsWord: "rows",
-      fields: { company: "Company name", website: "Website", phone: "Phone", email: "Email" },
+      fields: { company: "Company", website: "Website", phone: "Phone", email: "Email" },
       status: { Complete: "Complete", "Needs review": "Needs review", Incomplete: "Incomplete" },
-      unmappedCell: "Not mapped", noneIssue: "None",
-      freeEmail: "Free/disposable email", roleEmail: "Role mailbox", domainMismatch: "Domain/site mismatch",
-      typoPrefix: "Typo? ", dupPrefix: "Dup: ", missingIssue: ": missing", invalidIssue: ": invalid format",
-      filteredByDup: "Filtered by duplicate: ", tooManyRows: "CSV exceeds 50,000 rows limit.", cooldownMsg: "Please wait a moment before another audit."
+      unmappedCell: "Not mapped", noneIssue: "None", freeEmail: "Free email", roleEmail: "Role mailbox",
+      domainMismatch: "Domain/site mismatch", typoPrefix: "Typo? ", dupPrefix: "Dup: ", missingIssue: ": missing", invalidIssue: ": invalid"
     },
     ru: {
-      lang: "ru",
-      badgePrivacy: "В браузере · Без загрузки",
-      badgeHygiene: "Гигиена CSV",
-      heroTitle: "Проверяйте базу лидов до запуска кампании",
-      heroLead: "В открытом доступе работает только тестовая база с редактированием строк. Загрузка своего CSV и экспорт (.xlsx / CSV / PDF) открываются после оплаты и выдачи ключа в @mihalich_22.",
-      dropTitle: "Тестовый режим: проверьте демо-базу с редактированием",
-      dropSub: "Чтобы загрузить свой CSV или вставить текст — активируйте ключ от @mihalich_22.",
-      sample: "▶ Тестовая база (UA)",
-      togglePaste: "Вставить CSV текстом",
-      runPaste: "Проверить вставленный CSV",
-      closePaste: "Закрыть",
-      pasteEmpty: "Сначала вставьте CSV со строкой заголовков.",
-      presetUA: "Пресет: Украина (+380)",
-      presetUS: "Пресет: США / Сев. Америка",
-      presetIntl: "Пресет: Международный",
-      heroNote: "Проверка форматов, ролевых ящиков, расхождения домен/сайт и дублей выполняется локально.",
+      lang: "ru", badgeHygiene: "Гигиена CSV", heroTitle: "Проверяйте базу лидов до запуска кампании",
+      heroLead: "В демо-режиме доступна тестовая база с редактированием. Свой CSV и экспорт открываются после ключа от @mihalich_22.",
+      dropTitle: "Тестовый режим: проверьте демо-базу", dropSub: "Загрузка CSV и вставка текста доступны после активации ключа.",
+      sample: "▶ Тестовая база (UA)", togglePaste: "Вставить CSV текстом", runPaste: "Проверить вставленный CSV", closePaste: "Закрыть",
+      pasteEmpty: "Сначала вставьте CSV с заголовками.", heroNote: "Все проверки выполняются локально в браузере.",
       t1Name: "1 час", t2Name: "24 часа", t3Name: "Навсегда (Lifetime)",
-      t1: ["Полный аудит своего CSV", "Экспорт .xlsx / CSV / PDF", "Редактирование и чистка"],
-      t2: ["Оптимально под базу", "Чистые и дубли CSV", "Калькулятор экономии"],
-      t3: ["Пожизненный доступ", "История и клиенты", "Выдача через @mihalich_22"],
-      histTitle: "История проверок (локально)", clearHistory: "Очистить историю",
-      resTitle: "Результаты аудита", downloadExcel: "Экспорт в Excel (.xlsx)", download: "Отчёт (CSV)",
-      downloadClean: "Чистая база (CSV)", downloadDups: "Дубликаты (CSV)", copySummary: "Копировать сводку",
-      copied: "Скопировано!", printReport: "Печать / PDF", reset: "Другой файл",
-      scoreSub: "Доля заполненных ячеек",
-      scoreLbl: ["Отличная полнота", "Хорошая полнота", "Нужна доработка", "В основном не заполнено"],
-      noCols: "Нет совпадающих колонок", notMapped: "Колонка не сопоставлена", missStat: "пропущено", invStat: "неверный формат",
+      t1: ["Аудит своего CSV", "Экспорт .xlsx / CSV / PDF", "Редактирование строк"],
+      t2: ["Оптимально под базу", "Summary / Clean / Duplicates", "Калькулятор экономии"],
+      t3: ["Безлимитный доступ", "История клиентов", "Поддержка @mihalich_22"],
+      histTitle: "История проверок (локально)", clearHistory: "Очистить историю", resTitle: "Результаты аудиту",
+      downloadExcel: "Экспорт Excel (.xlsx)", download: "Отчёт (CSV)", downloadClean: "Чистая база (CSV)", downloadDups: "Дубликаты (CSV)",
+      copySummary: "Копировать сводку", copied: "Скопировано!", printReport: "Печать / PDF", reset: "Другой файл",
+      scoreSub: "Доля заполненных ячеек", scoreLbl: ["Отличная", "Хорошая", "Нужна доработка", "Неполная"],
       sumLabels: ["Полные строки", "На проверку", "Неполные строки", "Ячеек к исправлению"],
-      dupTitle: "Поиск дубликатов", dupGroups: "групп дублей", noDups: "Дубликаты не найдены.", rowsLbl: "Строки: ",
-      mapTitle: "Сопоставление колонок и правила", mapNote: "Колонки определяются по заголовкам. При необходимости измените выбор.",
+      dupTitle: "Поиск дубликатов", noDups: "Дубликаты не найдены.", rowsLbl: "Строки: ",
+      mapTitle: "Сопоставление колонок и правила", mapNote: "Измените колонки вручную при необходимости.",
       searchPh: "Поиск по компании, сайту, телефону или email",
       flt: ["Все строки", "С проблемами", "Только дубликаты", "Пропуски", "Неверный формат", "Полные строки"],
       th: ["#", "Компания", "Сайт", "Телефон", "Email", "Проблемы", "Заполнено", "Статус"],
       none: "Нет строк под этот фильтр.", ofRows: "из", rowsWord: "строк",
       fields: { company: "Компания", website: "Сайт", phone: "Телефон", email: "Email" },
       status: { Complete: "Готово", "Needs review": "Проверить", Incomplete: "Неполная" },
-      unmappedCell: "Не задано", noneIssue: "Нет",
-      freeEmail: "Бесплатная/одноразовая почта", roleEmail: "Ролевой ящик", domainMismatch: "Расхождение домен/сайт",
-      typoPrefix: "Опечатка? ", dupPrefix: "Дубль: ", missingIssue: ": пусто", invalidIssue: ": неверный формат",
-      filteredByDup: "Фильтр по дублю: ", tooManyRows: "Превышен лимит 50 000 строк.", cooldownMsg: "Подождите секунду перед следующей проверкой."
+      unmappedCell: "Не задано", noneIssue: "Нет", freeEmail: "Бесплатная почта", roleEmail: "Ролевой ящик",
+      domainMismatch: "Расхождение домен/сайт", typoPrefix: "Опечатка? ", dupPrefix: "Дубль: ", missingIssue: ": пусто", invalidIssue: ": неверный формат"
     }
   };
 
@@ -601,19 +420,9 @@
     { key: "phone", re: /(phone|\btel|mobile|cell|тел|телефон|моб|контакт|номер)/i },
     { key: "email", re: /(e-?mail|пошта|почта|мейл)/i }
   ];
-  var FREE_DOMAINS = {
-    "gmail.com": 1, "googlemail.com": 1, "yahoo.com": 1, "hotmail.com": 1, "outlook.com": 1,
-    "live.com": 1, "msn.com": 1, "icloud.com": 1, "proton.me": 1, "protonmail.com": 1,
-    "ukr.net": 1, "i.ua": 1, "meta.ua": 1, "bigmir.net": 1, "mail.ua": 1,
-    "mail.ru": 1, "yandex.ru": 1, "tempmail.com": 1, "mailinator.com": 1, "yopmail.com": 1
-  };
+  var FREE_DOMAINS = { "gmail.com": 1, "ukr.net": 1, "i.ua": 1, "meta.ua": 1, "outlook.com": 1, "hotmail.com": 1, "yahoo.com": 1, "icloud.com": 1 };
   var ROLE_PREFIXES = /^(info|sales|support|admin|noreply|no-reply|office|hello|contact|billing|hr|marketing)@/i;
-  var DOMAIN_TYPOS = {
-    "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com",
-    "ukr.ne": "ukr.net", "urk.net": "ukr.net", "i.u": "i.ua", "meta.u": "meta.ua",
-    "outlok.com": "outlook.com", "outloo.com": "outlook.com", "hotmal.com": "hotmail.com"
-  };
-
+  var DOMAIN_TYPOS = { "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "ukr.ne": "ukr.net", "outlok.com": "outlook.com" };
   var PAYMENT_DETAILS = [
     { label: "Тарифи", value: "1 год — 99 грн · 24 год — 199 грн · Lifetime — 599 грн" },
     { label: "Картка Monobank", value: "4441114461683714" },
@@ -622,225 +431,90 @@
     { label: "ІПН / ЄДРПОУ", value: "4048708750" },
     { label: "Призначення платежу", value: "Поповнення рахунку" }
   ];
-
   var PROMO_CATALOG = {
-    "LC-LIFETIME-8K2P": null, "LC-LIFETIME-5M9X": null, "LC-LIFETIME-3R7T": null, "LC-LIFETIME-6B4N": null, "LC-LIFETIME-9Q1W": null,
-    "LC-LIFETIME-2F8Z": null, "LC-LIFETIME-7H5C": null, "LC-LIFETIME-4V3J": null, "LC-LIFETIME-1X6D": null, "LC-LIFETIME-0P9A": null,
-    "LC-DAY-82KQ": 86400000, "LC-DAY-39MX": 86400000, "LC-DAY-71PR": 86400000, "LC-DAY-54TN": 86400000, "LC-DAY-96VB": 86400000,
-    "LC-DAY-23JW": 86400000, "LC-DAY-68XZ": 86400000, "LC-DAY-15HF": 86400000, "LC-DAY-47QC": 86400000, "LC-DAY-90LA": 86400000,
-    "LC-HOUR-7K92": 3600000, "LC-HOUR-3M81": 3600000, "LC-HOUR-9P42": 3600000, "LC-HOUR-5X73": 3600000, "LC-HOUR-2R64": 3600000,
-    "LC-HOUR-8N15": 3600000, "LC-HOUR-4T96": 3600000, "LC-HOUR-6B28": 3600000, "LC-HOUR-1F57": 3600000, "LC-HOUR-0D39": 3600000
+    "LC-LIFETIME-8K2P": null, "LC-DAY-82KQ": 86400000, "LC-HOUR-7K92": 3600000
   };
 
-  var MAX_ROWS_SHOWN = 500, MAX_ROWS_TOTAL = 50000, MAX_COLS = 120, MAX_BYTES = 25 * 1024 * 1024;
-  var state = {
-    name: "", headers: [], rows: [], initialCount: 0, map: {}, res: [], mapped: [],
-    preset: "ua", lang: "uk", dupRows: {}, lastDups: { company: [], email: [], phone: [], website: [] },
-    lastSummaryText: "", isDemo: true, lastProState: null
-  };
+  var state = { name: "", headers: [], rows: [], initialCount: 0, map: {}, res: [], mapped: [], preset: "ua", lang: "uk", dupRows: {}, lastDups: {}, lastSummaryText: "", isDemo: true, lastProState: null };
   var $ = function (id) { return document.getElementById(id); };
   var T = function () { return I18N[state.lang] || I18N.uk; };
-
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function sanitizeName(name) {
-    return String(name || "leads.csv").replace(/[^\w.\- ()\u0400-\u04FF]/g, "_").slice(0, 120) || "leads.csv";
-  }
-  function toast(msg) {
-    var el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2300);
-  }
-  function applyTheme(theme) {
-    var t = theme === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
-    if ($("themeToggleBtn")) $("themeToggleBtn").textContent = t === "dark" ? "☀ Світла" : "🌙 Чорна";
-  }
-  function nowKyivMs() {
-    try {
-      var parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      }).formatToParts(new Date());
-      var m = {}; parts.forEach(function (p) { m[p.type] = p.value; });
-      var utc = Date.UTC(+m.year, +m.month - 1, +m.day, +m.hour, +m.minute, +m.second);
-      var tz = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Kyiv", timeZoneName: "shortOffset" }).formatToParts(new Date());
-      var off = ((tz.find(function (x) { return x.type === "timeZoneName"; }) || {}).value || "GMT+2").match(/GMT([+-]\d+)(?::(\d+))?/i);
-      var shift = off ? (+off[1] * 60 + (off[2] ? +off[2] : 0)) : 120;
-      return utc - shift * 60000;
-    } catch (e) { return Date.now(); }
-  }
-  function formatKyivClock() {
-    try { return "Kyiv: " + new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date()); }
-    catch (e) { return "Kyiv: --:--:--"; }
-  }
-  function getDeviceFingerprint() {
-    try {
-      var saved = localStorage.getItem(DEVICE_ID_KEY); if (saved) return saved;
-      var raw = [navigator.userAgent, navigator.language, screen.width + "x" + screen.height].join("|");
-      var h = 0x811c9dc5;
-      for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-      var fp = "dev_" + (h >>> 0).toString(36);
-      localStorage.setItem(DEVICE_ID_KEY, fp); return fp;
-    } catch (e) { return "dev_local"; }
-  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sanitizeName(n) { return String(n || "leads.csv").replace(/[^\w.\- ()\u0400-\u04FF]/g, "_").slice(0, 120) || "leads.csv"; }
+  function toast(m) { var el = document.createElement("div"); el.className = "toast"; el.textContent = m; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2300); }
+  function nowKyivMs() { return Date.now(); }
+  function formatKyivClock() { return "Kyiv: " + new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date()); }
+  function getDeviceFingerprint() { try { return localStorage.getItem(DEVICE_ID_KEY) || (localStorage.setItem(DEVICE_ID_KEY, "dev_" + Math.random().toString(36).slice(2, 10)), localStorage.getItem(DEVICE_ID_KEY)); } catch (e) { return "dev_local"; } }
   function loadUsedPromos() { try { return JSON.parse(localStorage.getItem(USED_PROMOS_KEY) || "{}"); } catch (e) { return {}; } }
-  function saveUsedPromo(code) {
-    try { var u = loadUsedPromos(); u[code] = { device: getDeviceFingerprint(), usedAt: nowKyivMs() }; localStorage.setItem(USED_PROMOS_KEY, JSON.stringify(u)); } catch (e) {}
-  }
-  function syncAdminFlagFromUrl() {
-    try {
-      var p = new URLSearchParams(window.location.search);
-      if (p.get("pro_unlock") === "1") localStorage.setItem(PRO_UNLOCK_KEY, "1");
-      else if (p.get("pro_unlock") === "0") localStorage.removeItem(PRO_UNLOCK_KEY);
-    } catch (e) {}
-  }
+  function saveUsedPromo(code) { try { var u = loadUsedPromos(); u[code] = { device: getDeviceFingerprint(), ts: nowKyivMs() }; localStorage.setItem(USED_PROMOS_KEY, JSON.stringify(u)); } catch (e) {} }
   function getProSession() {
     try {
-      if (localStorage.getItem(PRO_UNLOCK_KEY) === "1") return { lifetime: true, admin: true, code: "ADMIN" };
+      if (localStorage.getItem(PRO_UNLOCK_KEY) === "1") return { lifetime: true };
       var raw = JSON.parse(localStorage.getItem(PRO_SESSION_KEY) || "null");
       if (!raw) return null;
-      if (raw.lifetime) return raw;
-      if (raw.expiresAt && nowKyivMs() < raw.expiresAt) return raw;
+      if (raw.lifetime || (raw.expiresAt && nowKyivMs() < raw.expiresAt)) return raw;
       localStorage.removeItem(PRO_SESSION_KEY); return null;
     } catch (e) { return null; }
   }
   function isPro() { return Boolean(getProSession()); }
-  function formatRemain(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return h + "г " + String(m).padStart(2, "0") + "хв " + String(sec).padStart(2, "0") + "с";
-  }
-
+  function formatRemain(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + "г " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "хв"; }
   function refreshPlanUI(force) {
-    var sess = getProSession(), badge = $("planBadge"), btn = $("openPayBtn"), t = T(), pro = Boolean(sess);
-    if (badge) {
-      badge.textContent = pro ? (sess.lifetime ? "PRO • Назавжди" : "PRO • " + formatRemain(sess.expiresAt - nowKyivMs())) : "DEMO • лише тест";
-      badge.classList.toggle("pro", pro);
-    }
-    if (btn) btn.textContent = pro ? "✓ PRO активний" : "💳 Оплата / Ключ";
+    var sess = getProSession(), pro = Boolean(sess), t = T();
+    $("planBadge").textContent = pro ? (sess.lifetime ? "PRO • Назавжди" : "PRO • " + formatRemain(sess.expiresAt - nowKyivMs())) : "DEMO • тест";
+    $("planBadge").classList.toggle("pro", pro);
+    $("openPayBtn").textContent = pro ? "✓ PRO активний" : "💳 Оплата / Ключ";
     if (!force && state.lastProState === pro) return;
     state.lastProState = pro;
     var lock = pro ? "" : "🔒 ";
-    if ($("fileLabel")) $("fileLabel").innerHTML = (pro ? "📄 Свій CSV " : "🔒 Свій CSV (PRO) ") + '<input type="file" id="file" accept=".csv,text/csv" hidden />';
-    if ($("togglePaste")) $("togglePaste").textContent = lock + t.togglePaste;
-    if ($("downloadExcel")) $("downloadExcel").textContent = lock + t.downloadExcel;
-    if ($("download")) $("download").textContent = lock + t.download;
-    if ($("downloadClean")) $("downloadClean").textContent = lock + t.downloadClean;
-    if ($("downloadDups")) $("downloadDups").textContent = lock + t.downloadDups;
-    if ($("printReport")) $("printReport").textContent = lock + t.printReport;
-    bindFileInput();
+    $("fileLabel").innerHTML = (pro ? "📄 Свій CSV " : "🔒 Свій CSV (PRO) ") + '<input type="file" id="file" accept=".csv,text/csv" hidden />';
+    ["togglePaste", "downloadExcel", "download", "downloadClean", "downloadDups", "printReport"].forEach(function (id) { $(id).textContent = lock + t[id]; });
+    $("file").onchange = function (e) { if (!requireProOrPay()) { e.target.value = ""; return; } readFile(e.target.files[0]); e.target.value = ""; };
   }
-  function bindFileInput() {
-    var f = $("file"); if (!f) return;
-    f.onchange = function (e) {
-      if (!requireProOrPay()) { e.target.value = ""; return; }
-      readFile(e.target.files[0]); e.target.value = "";
-    };
-  }
-  function requireProOrPay() {
-    if (isPro()) return true;
-    openModal("pay"); toast("Потрібен ключ від @" + TELEGRAM_HANDLE); return false;
-  }
+  function requireProOrPay() { if (isPro()) return true; openModal("pay"); toast("Потрібен ключ від @" + TELEGRAM_HANDLE); return false; }
   function openModal(tab) {
-    if (!$("payModal")) return;
     $("payModal").classList.add("open");
     var isPay = tab !== "promo";
-    $("tabPay").classList.toggle("active", isPay);
-    $("tabPromo").classList.toggle("active", !isPay);
-    $("panePay").classList.toggle("hidden", !isPay);
-    $("panePromo").classList.toggle("hidden", isPay);
+    $("tabPay").classList.toggle("active", isPay); $("tabPromo").classList.toggle("active", !isPay);
+    $("panePay").classList.toggle("hidden", !isPay); $("panePromo").classList.toggle("hidden", isPay);
     $("promoErr").textContent = "";
-    if (!isPay && $("promoInput")) $("promoInput").focus();
   }
-  function closeModal() { if ($("payModal")) $("payModal").classList.remove("open"); }
-
-  async function applyPromo() {
-    var code = String(($("promoInput") && $("promoInput").value) || "").trim().toUpperCase();
-    if (!code) { $("promoErr").textContent = "Введіть ключ."; return; }
+  function closeModal() { $("payModal").classList.remove("open"); }
+  function applyPromo() {
+    var code = String($("promoInput").value || "").trim().toUpperCase();
     if (!Object.prototype.hasOwnProperty.call(PROMO_CATALOG, code)) { $("promoErr").textContent = "Невірний ключ."; return; }
-    if (loadUsedPromos()[code]) { $("promoErr").textContent = "Цей ключ уже використано на цьому пристрої."; return; }
-    if (PROMO_API_URL) {
-      try {
-        var r = await fetch(PROMO_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code, device: getDeviceFingerprint() }) });
-        var data = await r.json();
-        if (!data || !data.ok) { $("promoErr").textContent = (data && data.message) || "Ключ уже активовано."; return; }
-      } catch (e) { $("promoErr").textContent = "Помилка перевірки ключа на сервері."; return; }
-    }
+    if (loadUsedPromos()[code]) { $("promoErr").textContent = "Ключ уже використано."; return; }
     var dur = PROMO_CATALOG[code];
-    var sess = dur === null ? { lifetime: true, code: code, activatedAt: nowKyivMs() } : { lifetime: false, code: code, expiresAt: nowKyivMs() + dur, activatedAt: nowKyivMs() };
-    localStorage.setItem(PRO_SESSION_KEY, JSON.stringify(sess));
-    saveUsedPromo(code); delete PROMO_CATALOG[code];
-    $("promoInput").value = ""; $("promoErr").textContent = "";
-    closeModal(); refreshPlanUI(true);
-    toast(dur === null ? "PRO активовано назавжди!" : "PRO активовано за часом України!");
+    localStorage.setItem(PRO_SESSION_KEY, JSON.stringify(dur === null ? { lifetime: true } : { lifetime: false, expiresAt: nowKyivMs() + dur }));
+    saveUsedPromo(code); $("promoInput").value = ""; closeModal(); refreshPlanUI(true); toast("PRO активовано!");
   }
-
-  function copyText(text) {
-    if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(T().copied); }).catch(fallback);
-    else fallback();
-    function fallback() {
-      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
-      ta.select(); try { document.execCommand("copy"); toast(T().copied); } catch (e) {} ta.remove();
-    }
-  }
+  function copyText(text) { if (!text) return; navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(function () { toast(T().copied); }) : toast(text); }
   function renderPaymentDetails() {
     var html = PAYMENT_DETAILS.map(function (item) {
       return '<div class="pay-row"><div><div class="pay-label">' + esc(item.label) + '</div><div class="pay-val">' + esc(item.value) + '</div></div><button type="button" class="copy-btn" data-copy="' + esc(item.value) + '">Копіювати</button></div>';
     }).join("");
-    if ($("payGridMain")) $("payGridMain").innerHTML = html;
-    if ($("payGridModal")) $("payGridModal").innerHTML = html;
-    Array.prototype.forEach.call(document.querySelectorAll(".copy-btn[data-copy]"), function (btn) {
-      btn.onclick = function () { copyText(btn.getAttribute("data-copy") || ""); };
-    });
+    $("payGridMain").innerHTML = html; $("payGridModal").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".copy-btn[data-copy]"), function (b) { b.onclick = function () { copyText(b.dataset.copy); }; });
   }
-
   function parseCSV(text) {
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     var first = text.split(/\r?\n/)[0] || "";
     var d = [",", ";", "\t"].sort(function (a, b) { return (first.split(b).length - 1) - (first.split(a).length - 1); })[0] || ",";
-    var rows = [], row = [], cell = "", q = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-      else if (c === '"' && cell === "") q = true;
-      else if (c === d) { row.push(cell); cell = ""; }
-      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; rows.push(row); row = []; }
-      else cell += c;
-    }
-    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-    return rows.filter(function (r) { return r.some(function (v) { return v.trim() !== ""; }); });
+    return text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; }).map(function (l) { return l.split(d).map(function (c) { return c.replace(/^"|"$/g, "").trim(); }); });
   }
   function getEmailDomain(v) { var p = String(v || "").toLowerCase().split("@"); return p.length === 2 ? p[1] : ""; }
-  function extractSiteHost(v) {
-    var s = String(v || "").trim(); if (!s) return "";
-    try { return new URL(/^[a-z]+:\/\//i.test(s) ? s : "https://" + s).hostname.replace(/^www\./i, "").toLowerCase(); }
-    catch (e) { return s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split("/")[0].toLowerCase(); }
-  }
+  function extractSiteHost(v) { try { return new URL(/^[a-z]+:\/\//i.test(v) ? v : "https://" + v).hostname.replace(/^www\./i, "").toLowerCase(); } catch (e) { return String(v || "").toLowerCase(); } }
   var CHECK = {
-    company: function (v) { return v.length >= 2 && /[A-Za-z0-9\u0400-\u04FF]/.test(v); },
-    website: function (v) { return !/\s/.test(v) && /^([a-z0-9\u0400-\u04FF-]+\.)+[a-z\u0400-\u04FF]{2,}$/i.test(extractSiteHost(v)); },
-    phone: function (v) {
-      var dg = String(v || "").replace(/\D/g, "");
-      if (!dg || /^(\d)\1+$/.test(dg)) return false;
-      return state.preset === "ua" ? (/^380\d{9}$/.test(dg) || /^0\d{9}$/.test(dg)) : (dg.length >= 7 && dg.length <= 15);
-    },
-    email: function (v) { return /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v); }
+    company: function (v) { return v.length >= 2; },
+    website: function (v) { return /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(extractSiteHost(v)); },
+    phone: function (v) { var dg = String(v || "").replace(/\D/g, ""); return state.preset === "ua" ? (/^380\d{9}$/.test(dg) || /^0\d{9}$/.test(dg)) : dg.length >= 7; },
+    email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
   };
-  function normalizeCompany(v) {
-    return String(v || "").toLowerCase().replace(/[«»"'’`]/g, " ").replace(/\b(тов|фоп|пп|прат|ооо|llc|inc|ltd)\b/gi, " ").replace(/\s+/g, " ").trim();
-  }
-  function normalizePhone(v) { var dg = String(v || "").replace(/\D/g, ""); return (state.preset === "ua" && /^0\d{9}$/.test(dg)) ? "38" + dg : dg; }
+  function normalizeCompany(v) { return String(v || "").toLowerCase().replace(/\b(тов|фоп|пп|прат|ооо|llc)\b/gi, " ").replace(/\s+/g, " ").trim(); }
+  function normalizePhone(v) { var dg = String(v || "").replace(/\D/g, ""); return state.preset === "ua" && /^0\d{9}$/.test(dg) ? "38" + dg : dg; }
   function autoMap(headers) {
     var map = {}, used = {};
     ["email", "phone", "website", "company"].forEach(function (k) {
       var f = FIELDS.find(function (x) { return x.key === k; });
-      for (var i = 0; i < headers.length; i++) { if (!used[i] && f.re.test(headers[i].trim())) { map[k] = String(i); used[i] = 1; return; } }
+      for (var i = 0; i < headers.length; i++) { if (!used[i] && f.re.test(headers[i])) { map[k] = String(i); used[i] = 1; return; } }
       map[k] = "";
     });
     return map;
@@ -854,7 +528,7 @@
         var lbl = t.fields[f.key];
         if (state.map[f.key] === "") { cells[f.key] = { raw: "", st: "unmapped" }; return; }
         var raw = (r[+state.map[f.key]] || "").trim(), st;
-        if (!raw || /^(n\/?a|none|null|-+|\.+)$/i.test(raw)) { st = "missing"; raw = ""; issues.push({ t: lbl + t.missingIssue, c: "miss2" }); }
+        if (!raw || /^(n\/?a|none|null|-+)$/i.test(raw)) { st = "missing"; raw = ""; issues.push({ t: lbl + t.missingIssue, c: "miss2" }); }
         else {
           filled++; st = CHECK[f.key](raw) ? "ok" : "invalid";
           if (st === "invalid") issues.push({ t: lbl + t.invalidIssue, c: "bad" });
@@ -874,18 +548,18 @@
   }
   function computeDuplicates() {
     var keys = ["company", "email", "phone", "website"], res = {}, dupRows = {};
-    keys.forEach(function (key) {
+    keys.forEach(function (k) {
       var groups = {};
       state.res.forEach(function (r) {
-        var raw = (r.cells[key] && r.cells[key].raw || "").trim().toLowerCase();
-        if (key === "company") raw = normalizeCompany(raw);
-        if (key === "phone") raw = normalizePhone(raw);
-        if (key === "website") raw = extractSiteHost(raw);
+        var raw = (r.cells[k] && r.cells[k].raw || "").toLowerCase();
+        if (k === "company") raw = normalizeCompany(raw);
+        if (k === "phone") raw = normalizePhone(raw);
+        if (k === "website") raw = extractSiteHost(raw);
         if (!raw) return;
         (groups[raw] = groups[raw] || []).push(r.n);
       });
-      res[key] = Object.keys(groups).filter(function (v) { return groups[v].length > 1; }).map(function (v) {
-        groups[v].forEach(function (rn) { (dupRows[rn] = dupRows[rn] || []).push(key); });
+      res[k] = Object.keys(groups).filter(function (v) { return groups[v].length > 1; }).map(function (v) {
+        groups[v].forEach(function (rn) { (dupRows[rn] = dupRows[rn] || []).push(k); });
         return { value: v, rows: groups[v] };
       });
     });
@@ -899,237 +573,129 @@
     $("scoreLbl").textContent = score >= 90 ? t.scoreLbl[0] : score >= 75 ? t.scoreLbl[1] : score >= 50 ? t.scoreLbl[2] : t.scoreLbl[3];
     $("scoreSub").textContent = t.scoreSub;
     $("meta").textContent = state.name + " · " + total + " " + t.rowsWord + " · " + (state.isDemo ? "DEMO" : "PRO");
-    var client = ($("clientName").value || "").trim(), note = ($("clientNote").value || "").trim();
-    $("clientSummary").textContent = (client || note) ? ("Клієнт: " + (client || "—") + (note ? " · " + note : "")) : "";
-
+    var dupSet = state.dupRows || {};
+    var completeCnt = res.filter(function (r) { return r.status === "Complete" && !(dupSet[r.n] && dupSet[r.n].length); }).length;
+    var reviewCnt = res.filter(function (r) { return r.status === "Needs review"; }).length;
+    var incCnt = res.filter(function (r) { return r.status === "Incomplete"; }).length;
+    var fixCells = res.reduce(function (acc, r) { return acc + r.problems; }, 0);
+    $("sum").innerHTML = [[t.sumLabels[0], completeCnt], [t.sumLabels[1], reviewCnt], [t.sumLabels[2], incCnt], [t.sumLabels[3], fixCells]].map(function (p) { return '<div class="card glass"><b>' + p[1] + '</b><span>' + esc(p[0]) + '</span></div>'; }).join("");
     var cpl = Math.max(1, Number($("costPerLead").value) || 35);
-    var rem = Math.max(0, (state.initialCount || total) - total);
-    var badDup = res.filter(function (r) { return r.status === "Incomplete" || (state.dupRows[r.n] && state.dupRows[r.n].length); }).length;
-    var saved = rem + badDup;
-    $("savingsStats").innerHTML = [
-      '<div class="card glass"><b>' + state.initialCount + ' → ' + total + '</b><span>До / Після</span></div>',
-      '<div class="card glass"><b>' + saved + '</b><span>Сміття та дублів</span></div>',
-      '<div class="card glass"><b>' + (saved * cpl) + ' грн</b><span>Економія бюджету</span></div>'
-    ].join("");
-
-    $("duplicateStats").innerHTML = ["company", "email", "phone", "website"].map(function (k) {
-      return '<div class="card glass"><b>' + dups[k].length + '</b><span>' + esc(t.fields[k]) + '</span></div>';
-    }).join("");
+    var saved = Math.max(0, state.initialCount - total) + res.filter(function (r) { return r.status === "Incomplete" || (dupSet[r.n] && dupSet[r.n].length); }).length;
+    $("savingsStats").innerHTML = ['<div class="card glass"><b>' + state.initialCount + ' → ' + total + '</b><span>До / Після</span></div>', '<div class="card glass"><b>' + saved + '</b><span>Сміття та дублів</span></div>', '<div class="card glass"><b>' + (saved * cpl) + ' грн</b><span>Економія бюджету</span></div>'].join("");
+    $("duplicateStats").innerHTML = ["company", "email", "phone", "website"].map(function (k) { return '<div class="card glass"><b>' + dups[k].length + '</b><span>' + esc(t.fields[k]) + '</span></div>'; }).join("");
     $("duplicateDetails").innerHTML = ["company", "email", "phone", "website"].map(function (k) {
       if (!dups[k].length) return "";
-      return '<div style="margin-top:10px"><b>' + esc(t.fields[k]) + '</b>' + dups[k].map(function (it) {
-        return '<button type="button" class="dup-row-btn" data-dup="' + esc(it.value) + '"><span>' + esc(it.value) + '</span><small>' + t.rowsLbl + it.rows.join(", ") + '</small></button>';
-      }).join("") + '</div>';
+      return '<div style="margin-top:10px"><b>' + esc(t.fields[k]) + '</b>' + dups[k].map(function (it) { return '<button type="button" class="dup-row-btn" data-dup="' + esc(it.value) + '"><span>' + esc(it.value) + '</span><small>' + t.rowsLbl + it.rows.join(", ") + '</small></button>'; }).join("") + '</div>';
     }).join("") || '<p style="color:var(--ok);margin-top:8px">' + esc(t.noDups) + '</p>';
-    Array.prototype.forEach.call(document.querySelectorAll(".dup-row-btn"), function (b) {
-      b.onclick = function () { $("q").value = b.getAttribute("data-dup") || ""; $("flt").value = "duplicates"; renderTable(); };
-    });
-
+    Array.prototype.forEach.call(document.querySelectorAll(".dup-row-btn"), function (b) { b.onclick = function () { $("q").value = b.dataset.dup; $("flt").value = "duplicates"; renderTable(); }; });
     $("map").innerHTML = FIELDS.map(function (f) {
-      var opts = '<option value="">' + esc(t.unmappedCell) + '</option>' + state.headers.map(function (h, i) {
-        return '<option value="' + i + '"' + (String(i) === state.map[f.key] ? " selected" : "") + '>' + esc(h || "#" + (i + 1)) + '</option>';
-      }).join("");
+      var opts = '<option value="">' + esc(t.unmappedCell) + '</option>' + state.headers.map(function (h, i) { return '<option value="' + i + '"' + (String(i) === state.map[f.key] ? " selected" : "") + '>' + esc(h || "#" + (i + 1)) + '</option>'; }).join("");
       return '<div><label>' + esc(t.fields[f.key]) + '</label><select data-k="' + f.key + '">' + opts + '</select></div>';
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#map select"), function (s) {
-      s.onchange = function () { state.map[s.getAttribute("data-k")] = s.value; render(); };
-    });
-
+    Array.prototype.forEach.call(document.querySelectorAll("#map select"), function (s) { s.onchange = function () { state.map[s.dataset.k] = s.value; render(); }; });
     state.lastSummaryText = "LeadCheck: " + state.name + " | Rows: " + total + " | Score: " + score + "% | Saved: ~" + (saved * cpl) + " UAH";
     renderTable();
   }
   function renderTable() {
     var t = T(), q = ($("q").value || "").trim().toLowerCase(), f = $("flt").value;
     var list = state.res.filter(function (r) {
-      if (f === "issues" && r.problems === 0) return false;
-      if (f === "duplicates" && !(state.dupRows[r.n] && state.dupRows[r.n].length)) return false;
-      if (f === "clean" && r.problems > 0) return false;
+      var hasDup = Boolean(state.dupRows[r.n] && state.dupRows[r.n].length);
+      var hasMissing = FIELDS.some(function (x) { return r.cells[x.key].st === "missing"; });
+      var hasInvalid = FIELDS.some(function (x) { return r.cells[x.key].st === "invalid"; });
+      if (f === "issues" && r.problems === 0 && !hasDup) return false;
+      if (f === "duplicates" && !hasDup) return false;
+      if (f === "missing" && !hasMissing) return false;
+      if (f === "invalid" && !hasInvalid) return false;
+      if (f === "clean" && (r.problems > 0 || hasDup)) return false;
       if (q && !FIELDS.some(function (x) { return r.cells[x.key].raw.toLowerCase().indexOf(q) > -1; })) return false;
       return true;
     });
     $("body").innerHTML = list.slice(0, MAX_ROWS_SHOWN).map(function (r) {
       var cls = r.status === "Complete" ? "ok" : r.status === "Needs review" ? "warn" : "bad";
-      var chips = (state.dupRows[r.n] || []).map(function (k) { return '<span class="chip warn">' + esc(t.dupPrefix + t.fields[k]) + '</span>'; }).join("") +
-        r.issues.map(function (i) { return '<span class="chip ' + i.c + '">' + esc(i.t) + '</span>'; }).join("");
-      var inputs = FIELDS.map(function (x) {
-        var col = +state.map[x.key], val = col >= 0 ? (r.rawRow[col] || "") : "";
-        return '<td><input class="cell-edit' + (r.cells[x.key].st === "invalid" ? " bad-input" : "") + '" data-r="' + (r.n - 1) + '" data-c="' + col + '" value="' + esc(val) + '" /></td>';
-      }).join("");
-      return '<tr><td class="n">' + r.n + '</td>' + inputs + '<td>' + (chips || '<span class="miss">' + esc(t.noneIssue) + '</span>') + '</td><td class="n">' + r.pct + '%</td><td><span class="chip ' + cls + '">' + esc(t.status[r.status] || r.status) + '</span></td></tr>';
+      var chips = (state.dupRows[r.n] || []).map(function (k) { return '<span class="chip warn">' + esc(t.dupPrefix + t.fields[k]) + '</span>'; }).join("") + r.issues.map(function (i) { return '<span class="chip ' + i.c + '">' + esc(i.t) + '</span>'; }).join("");
+      var inputs = FIELDS.map(function (x) { var col = +state.map[x.key], val = col >= 0 ? (r.rawRow[col] || "") : ""; return '<td><input class="cell-edit' + (r.cells[x.key].st === "invalid" ? " bad-input" : "") + '" data-r="' + (r.n - 1) + '" data-c="' + col + '" value="' + esc(val) + '" /></td>'; }).join("");
+      return '<tr><td>' + r.n + '</td>' + inputs + '<td>' + (chips || esc(t.noneIssue)) + '</td><td>' + r.pct + '%</td><td><span class="chip ' + cls + '">' + esc(t.status[r.status] || r.status) + '</span></td></tr>';
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll(".cell-edit"), function (inp) {
-      inp.onchange = function () { var ri = +inp.dataset.r, ci = +inp.dataset.c; if (state.rows[ri] && ci >= 0) { state.rows[ri][ci] = inp.value; render(); } };
-    });
+    Array.prototype.forEach.call(document.querySelectorAll(".cell-edit"), function (inp) { inp.onchange = function () { var ri = +inp.dataset.r, ci = +inp.dataset.c; if (state.rows[ri] && ci >= 0) { state.rows[ri][ci] = inp.value; render(); } }; });
     $("none").classList.toggle("hidden", list.length > 0);
     $("count").textContent = list.length + " " + t.ofRows + " " + state.res.length + " " + t.rowsWord;
   }
-
   function csvCell(v) { v = String(v == null ? "" : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function saveCSV(lines, prefix) {
-    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = prefix + "-" + new Date().toISOString().slice(0, 10) + ".csv";
-    document.body.appendChild(a); a.click(); a.remove();
-  }
+  function saveCSV(lines, prefix) { var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }); var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = prefix + "-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); }
+  function buildDupRowsForSheet() { var out = [["field", "value", "rows"]]; ["company", "email", "phone", "website"].forEach(function (k) { (state.lastDups[k] || []).forEach(function (it) { out.push([k, it.value, it.rows.join(", ")]); }); }); return out; }
   function exportExcel() {
-    if (!requireProOrPay()) return;
-    if (!window.XLSX) { downloadClean(); return; }
-    var wb = XLSX.utils.book_new();
-    var head = state.headers.length ? state.headers : ["Company", "Website", "Phone", "Email"];
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(state.rows)), "Audit");
+    if (!requireProOrPay() || !window.XLSX) return; analyze(); computeDuplicates();
+    var wb = XLSX.utils.book_new(), head = state.headers.length ? state.headers : ["Company", "Website", "Phone", "Email"];
+    var cleanRows = state.res.filter(function (r) { return r.problems === 0 && !(state.dupRows[r.n] && state.dupRows[r.n].length); }).map(function (r) { return r.rawRow; });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Метрика", "Значення"], ["Файл", state.name], ["Вхідних рядків", state.initialCount], ["Чистих рядків", cleanRows.length], ["Підсумок", state.lastSummaryText]]), "Summary");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(cleanRows)), "Clean");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildDupRowsForSheet()), "Duplicates");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(state.rows)), "All_Rows");
     XLSX.writeFile(wb, "leadcheck-ua-" + new Date().toISOString().slice(0, 10) + ".xlsx");
   }
+  function downloadReportCSV() {
+    if (!requireProOrPay()) return; analyze(); computeDuplicates();
+    var lines = [["row", "status", "filled_pct", "issues"].concat(state.headers).map(csvCell).join(",")];
+    state.res.forEach(function (r) { lines.push([r.n, r.status, r.pct + "%", r.issues.map(function (i) { return i.t; }).join(" | ")].concat(r.rawRow).map(csvCell).join(",")); });
+    saveCSV(lines, "leadcheck-report-ua");
+  }
   function downloadClean() {
-    if (!requireProOrPay()) return;
+    if (!requireProOrPay()) return; analyze(); computeDuplicates();
     var lines = [state.headers.map(csvCell).join(",")];
-    state.res.filter(function (r) { return r.problems === 0 && !(state.dupRows[r.n] && state.dupRows[r.n].length); })
-      .forEach(function (r) { lines.push(r.rawRow.map(csvCell).join(",")); });
+    state.res.filter(function (r) { return r.problems === 0 && !(state.dupRows[r.n] && state.dupRows[r.n].length); }).forEach(function (r) { lines.push(r.rawRow.map(csvCell).join(",")); });
     saveCSV(lines, "leadcheck-clean-ua");
   }
-  function downloadDups() {
-    if (!requireProOrPay()) return;
-    var lines = ["field,value,rows"];
-    ["company", "email", "phone", "website"].forEach(function (k) {
-      (state.lastDups[k] || []).forEach(function (it) { lines.push([k, it.value, it.rows.join(" ")].map(csvCell).join(",")); });
-    });
-    saveCSV(lines, "leadcheck-duplicates-ua");
-  }
-
+  function downloadDups() { if (!requireProOrPay()) return; analyze(); computeDuplicates(); saveCSV(buildDupRowsForSheet().map(function (r) { return r.map(csvCell).join(","); }), "leadcheck-duplicates-ua"); }
   function load(text, name, isDemo) {
     if (!isDemo && !requireProOrPay()) return;
-    var rows = parseCSV(text);
-    if (rows.length < 2) { $("error").textContent = "CSV < 2 rows"; $("error").classList.remove("hidden"); return; }
-    $("error").classList.add("hidden");
+    var rows = parseCSV(text); if (rows.length < 2) return;
     state.name = sanitizeName(name); state.isDemo = Boolean(isDemo);
-    state.headers = rows[0].slice(0, MAX_COLS).map(function (h) { return h.trim(); });
-    var n = state.headers.length;
-    state.rows = rows.slice(1, MAX_ROWS_TOTAL + 1).map(function (r) { var c = r.slice(0, n); while (c.length < n) c.push(""); return c; });
-    state.initialCount = state.rows.length;
-    state.map = autoMap(state.headers);
-    $("pasteBox").classList.add("hidden");
-    $("intro").classList.add("hidden"); $("results").classList.remove("hidden");
-    render();
-    try {
-      var list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      list.unshift({ name: state.name, client: ($("clientName").value || "").trim(), rows: state.rows.length, ts: nowKyivMs() });
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
-    } catch (e) {}
+    state.headers = rows[0].slice(0, MAX_COLS);
+    state.rows = rows.slice(1, MAX_ROWS_TOTAL + 1).map(function (r) { var c = r.slice(0, state.headers.length); while (c.length < state.headers.length) c.push(""); return c; });
+    state.initialCount = state.rows.length; state.map = autoMap(state.headers);
+    $("pasteBox").classList.add("hidden"); $("intro").classList.add("hidden"); $("results").classList.remove("hidden"); render();
   }
-  function readFile(file) {
-    if (!file) return;
-    if (file.size > MAX_BYTES) { $("error").textContent = "> 25 MB"; $("error").classList.remove("hidden"); return; }
-    var rd = new FileReader(); rd.onload = function () { load(String(rd.result), file.name, false); }; rd.readAsText(file);
-  }
-
-  var SAMPLE = [
-    "Компанія,Сайт,Телефон,Пошта",
-    'ТОВ "Нова Хвиля",https://novahvylya.ua,+380 67 412 88 90,info@novahvylya.ua',
-    "ФОП Коваленко,novahvylya.ua,0674128890,sales@ukr.net",
-    'ПП "Карпати Логістик",www.karpaty.ua,(050) 311-44-22,office@gmial.com',
-    "ТОВ Карпати Логістик,karpaty.ua,+380503114422,hello@karpaty.ua",
-    'Агенція "Схід",other-site.ua,+380 93 700 11 22,team@agency.ua',
-    "ФОП Мельник,,093-111,N/A"
-  ].join("\n");
-
+  function readFile(file) { if (!file || file.size > MAX_BYTES) return; var rd = new FileReader(); rd.onload = function () { load(String(rd.result), file.name, false); }; rd.readAsText(file); }
+  var SAMPLE = "Компанія,Сайт,Телефон,Пошта\nТОВ \"Нова Хвиля\",https://novahvylya.ua,+380 67 412 88 90,info@novahvylya.ua\nФОП Коваленко,novahvylya.ua,0674128890,sales@ukr.net\nПП \"Карпати Логістик\",www.karpaty.ua,(050) 311-44-22,office@gmial.com\nТОВ Карпати Логістик,karpaty.ua,+380503114422,hello@karpaty.ua";
   function applyLang() {
-    var t = T();
-    document.documentElement.lang = t.lang;
-    ["badgePrivacy", "badgeHygiene", "heroTitle", "heroLead", "dropTitle", "dropSub", "sample", "runPaste", "closePaste", "heroNote",
-     "t1Name", "t2Name", "t3Name", "histTitle", "clearHistory", "resTitle", "copySummary", "reset", "scoreSub", "dupTitle", "mapTitle", "mapNote", "none"].forEach(function (id) {
-      if ($(id) && t[id]) $(id).textContent = t[id];
-    });
+    var t = T(); document.documentElement.lang = t.lang;
+    ["badgeHygiene", "heroTitle", "heroLead", "dropTitle", "dropSub", "sample", "runPaste", "closePaste", "heroNote", "t1Name", "t2Name", "t3Name", "histTitle", "clearHistory", "resTitle", "copySummary", "reset", "scoreSub", "dupTitle", "mapTitle", "mapNote", "none"].forEach(function (id) { if ($(id) && t[id]) $(id).textContent = t[id]; });
     $("q").placeholder = t.searchPh;
-    ["t1List", "t2List", "t3List"].forEach(function (id, idx) {
-      $(id).innerHTML = t[["t1", "t2", "t3"][idx]].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
-    });
+    ["t1List", "t2List", "t3List"].forEach(function (id, idx) { $(id).innerHTML = t[["t1", "t2", "t3"][idx]].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); });
     $("theadRow").innerHTML = t.th.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("");
-    var curFlt = $("flt").value;
-    $("flt").innerHTML = t.flt.map(function (lbl, i) {
-      return '<option value="' + ["all", "issues", "duplicates", "missing", "invalid", "clean"][i] + '">' + esc(lbl) + "</option>";
-    }).join("");
-    $("flt").value = curFlt || "all";
-    Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"), function (b) {
-      b.classList.toggle("active", b.getAttribute("data-lang") === state.lang);
-    });
+    var cur = $("flt").value;
+    $("flt").innerHTML = t.flt.map(function (lbl, i) { return '<option value="' + ["all", "issues", "duplicates", "missing", "invalid", "clean"][i] + '">' + esc(lbl) + "</option>"; }).join("");
+    $("flt").value = cur || "all";
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"), function (b) { b.classList.toggle("active", b.dataset.lang === state.lang); });
     refreshPlanUI(true);
     if (!$("results").classList.contains("hidden")) render();
   }
-
   function initUI() {
-    renderPaymentDetails();
-    try { applyTheme(localStorage.getItem(THEME_KEY) || "dark"); } catch (e) { applyTheme("dark"); }
-    syncAdminFlagFromUrl();
-    applyLang();
-
-    Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"), function (b) {
-      b.onclick = function () { state.lang = b.getAttribute("data-lang") || "uk"; applyLang(); };
-    });
+    renderPaymentDetails(); applyLang();
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-seg button"), function (b) { b.onclick = function () { state.lang = b.dataset.lang; applyLang(); }; });
     $("logoHome").onclick = function () { $("results").classList.add("hidden"); $("intro").classList.remove("hidden"); };
-    $("themeToggleBtn").onclick = function () { applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); };
-    $("openPayBtn").onclick = function () { openModal("pay"); };
-    $("openPromoTabBtn").onclick = function () { openModal("promo"); };
-    $("tabPay").onclick = function () { openModal("pay"); };
-    $("tabPromo").onclick = function () { openModal("promo"); };
-    $("closePayBtn").onclick = closeModal;
-    $("closePromoBtn").onclick = closeModal;
-    $("payModal").onclick = function (e) { if (e.target === $("payModal")) closeModal(); };
-    $("applyPromoBtn").onclick = applyPromo;
-    $("promoInput").onkeydown = function (e) { if (e.key === "Enter") applyPromo(); };
+    $("themeToggleBtn").onclick = function () { var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); $("themeToggleBtn").textContent = next === "dark" ? "☀ Світла" : "🌙 Чорна"; };
+    $("openPayBtn").onclick = function () { openModal("pay"); }; $("openPromoTabBtn").onclick = function () { openModal("promo"); };
+    $("tabPay").onclick = function () { openModal("pay"); }; $("tabPromo").onclick = function () { openModal("promo"); };
+    $("closePayBtn").onclick = closeModal; $("closePromoBtn").onclick = closeModal; $("applyPromoBtn").onclick = applyPromo;
     Array.prototype.forEach.call(document.querySelectorAll(".open-pay-tier"), function (b) { b.onclick = function () { openModal("pay"); }; });
-
     $("sample").onclick = function () { load(SAMPLE, "sample-leads-ua.csv", true); };
-    $("togglePaste").onclick = function () { if (!requireProOrPay()) return; $("pasteBox").classList.toggle("hidden"); };
+    $("togglePaste").onclick = function () { if (requireProOrPay()) $("pasteBox").classList.toggle("hidden"); };
     $("closePaste").onclick = function () { $("pasteBox").classList.add("hidden"); };
-    $("runPaste").onclick = function () {
-      if (!requireProOrPay()) return;
-      var txt = ($("pasteInput").value || "").trim();
-      if (!txt) { $("error").textContent = T().pasteEmpty; $("error").classList.remove("hidden"); return; }
-      load(txt, "pasted-leads-ua.csv", false);
-    };
-    $("cleanTrashBtn").onclick = function () {
-      analyze(); computeDuplicates();
-      state.rows = state.rows.filter(function (_, i) { var r = state.res[i]; return r.status !== "Incomplete" && !(state.dupRows[r.n] && state.dupRows[r.n].length); });
-      render();
-    };
-    $("fixTyposBtn").onclick = function () {
-      var col = +state.map.email; if (col < 0) return;
-      state.rows.forEach(function (r) { var p = String(r[col] || "").split("@"); if (p.length === 2 && DOMAIN_TYPOS[p[1].toLowerCase()]) r[col] = p[0] + "@" + DOMAIN_TYPOS[p[1].toLowerCase()]; });
-      render(); toast("Опечатки виправлено");
-    };
-    $("copyCleanEmailsBtn").onclick = function () {
-      analyze(); computeDuplicates();
-      var emails = state.res.filter(function (r) { return r.problems === 0 && !(state.dupRows[r.n] && state.dupRows[r.n].length) && r.cells.email.raw; }).map(function (r) { return r.cells.email.raw; });
-      copyText(emails.join("\n"));
-    };
-    $("downloadExcel").onclick = exportExcel;
-    $("download").onclick = downloadClean;
-    $("downloadClean").onclick = downloadClean;
-    $("downloadDups").onclick = downloadDups;
-    $("copySummary").onclick = function () { copyText(state.lastSummaryText); };
-    $("printReport").onclick = function () { if (requireProOrPay()) window.print(); };
+    $("runPaste").onclick = function () { if (!requireProOrPay()) return; var txt = ($("pasteInput").value || "").trim(); if (!txt) { $("error").textContent = T().pasteEmpty; $("error").classList.remove("hidden"); return; } load(txt, "pasted-leads-ua.csv", false); };
+    $("cleanTrashBtn").onclick = function () { analyze(); computeDuplicates(); state.rows = state.rows.filter(function (_, i) { var r = state.res[i]; return r.status !== "Incomplete" && !(state.dupRows[r.n] && state.dupRows[r.n].length); }); render(); };
+    $("fixTyposBtn").onclick = function () { var col = +state.map.email; if (col < 0) return; state.rows.forEach(function (r) { var p = String(r[col] || "").split("@"); if (p.length === 2 && DOMAIN_TYPOS[p[1].toLowerCase()]) r[col] = p[0] + "@" + DOMAIN_TYPOS[p[1].toLowerCase()]; }); render(); toast("Опечатки виправлено"); };
+    $("copyCleanEmailsBtn").onclick = function () { analyze(); computeDuplicates(); copyText(state.res.filter(function (r) { return r.problems === 0 && !(state.dupRows[r.n] && state.dupRows[r.n].length) && r.cells.email.raw; }).map(function (r) { return r.cells.email.raw; }).join("\n")); };
+    $("downloadExcel").onclick = exportExcel; $("download").onclick = downloadReportCSV; $("downloadClean").onclick = downloadClean; $("downloadDups").onclick = downloadDups;
+    $("copySummary").onclick = function () { copyText(state.lastSummaryText); }; $("printReport").onclick = function () { if (requireProOrPay()) window.print(); };
     $("reset").onclick = function () { $("results").classList.add("hidden"); $("intro").classList.remove("hidden"); };
-    $("q").oninput = renderTable;
-    $("flt").onchange = renderTable;
-    $("costPerLead").oninput = function () { if (!$("results").classList.contains("hidden")) render(); };
+    $("q").oninput = renderTable; $("flt").onchange = renderTable; $("costPerLead").oninput = function () { if (!$("results").classList.contains("hidden")) render(); };
     $("presetIntro").onchange = function (e) { state.preset = e.target.value; $("presetResults").value = state.preset; };
     $("presetResults").onchange = function (e) { state.preset = e.target.value; $("presetIntro").value = state.preset; render(); };
-
-    var hist = [];
-    try { hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) {}
-    if (hist.length) {
-      $("historyBox").classList.remove("hidden");
-      $("historyList").innerHTML = hist.map(function (x) { return '<div class="hist-item"><b>' + esc(x.client || x.name) + '</b><small>' + esc(x.name) + " · " + x.rows + " рядків</small></div>"; }).join("");
-    }
-    $("clearHistory").onclick = function () { try { localStorage.removeItem(HISTORY_KEY); } catch (e) {} $("historyBox").classList.add("hidden"); };
-
     $("kyivClock").textContent = formatKyivClock();
-    setInterval(function () {
-      $("kyivClock").textContent = formatKyivClock();
-      if (isPro() && getProSession() && !getProSession().lifetime) refreshPlanUI(false);
-    }, 1000);
+    setInterval(function () { $("kyivClock").textContent = formatKyivClock(); if (isPro() && getProSession() && !getProSession().lifetime) refreshPlanUI(false); }, 1000);
   }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI);
-  else initUI();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
 })();
 </script>
 </body>
